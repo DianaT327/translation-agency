@@ -1,0 +1,33 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# Java и Maven
+target/
+*.class
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Тестирование и покрытие кода
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Конфиденциальные данные
+.env
+.env.*
+!.env.example
+database.properties
+
+# Временные файлы и журналы
+*.log
+*.tmp
+
+# Системные файлы
+.DS_Store
+Thumbs.db
