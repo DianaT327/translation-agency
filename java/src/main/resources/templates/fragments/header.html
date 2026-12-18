@@ -1,6 +1,9 @@
 
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
 <body>
 
 <header class="topbar" th:fragment="header(pageTitle)">
@@ -9,16 +12,49 @@
         Главная
     </div>
 
-    <div class="user-profile">
+    <div class="d-flex align-items-center gap-3">
 
         <div class="user-avatar">
             <i class="bi bi-person"></i>
         </div>
 
-        <div class="user-info">
-            <div class="user-name">Менеджер</div>
-            <div class="user-role">Бюро переводов</div>
+        <div>
+
+            <div class="fw-semibold"
+                 sec:authorize="hasRole('MANAGER')">
+                Менеджер
+            </div>
+
+            <div class="fw-semibold"
+                 sec:authorize="hasRole('CLIENT')">
+                Клиент
+            </div>
+
+            <div class="fw-semibold"
+                 sec:authorize="hasRole('TRANSLATOR')">
+                Переводчик
+            </div>
+
+            <div class="text-muted small"
+                 sec:authentication="name">
+                user@example.com
+            </div>
+
         </div>
+
+        <form th:action="@{/logout}" method="post"
+              class="m-0">
+
+            <button type="submit"
+                    class="btn btn-outline-secondary btn-sm"
+                    title="Выйти из системы">
+
+                <i class="bi bi-box-arrow-right me-1"></i>
+                Выйти
+
+            </button>
+
+        </form>
 
     </div>
 

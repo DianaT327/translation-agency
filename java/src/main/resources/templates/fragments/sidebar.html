@@ -20,43 +20,43 @@
 
     <nav class="sidebar-nav">
 
-        <a th:href="@{/}"
+        <a th:href="@{/manager}"
            th:classappend="${activePage == 'home'} ? 'active' : ''">
             <i class="bi bi-grid"></i>
             <span>Главная</span>
         </a>
 
-        <a th:href="@{/orders}"
+        <a th:href="@{/manager/orders}"
            th:classappend="${activePage == 'orders'} ? 'active' : ''">
             <i class="bi bi-clipboard-data"></i>
             <span>Заказы</span>
         </a>
 
-        <a th:href="@{/clients}"
+        <a th:href="@{/manager/clients}"
            th:classappend="${activePage == 'clients'} ? 'active' : ''">
             <i class="bi bi-people"></i>
             <span>Клиенты</span>
         </a>
 
-        <a th:href="@{/translators}"
+        <a th:href="@{/manager/translators}"
            th:classappend="${activePage == 'translators'} ? 'active' : ''">
             <i class="bi bi-person-badge"></i>
             <span>Переводчики</span>
         </a>
 
-        <a th:href="@{/tariffs}"
+        <a th:href="@{/manager/tariffs}"
            th:classappend="${activePage == 'tariffs'} ? 'active' : ''">
             <i class="bi bi-tags"></i>
             <span>Тарифы</span>
         </a>
 
-        <a th:href="@{/calculator}"
+        <a th:href="@{/manager/calculator}"
            th:classappend="${activePage == 'calculator'} ? 'active' : ''">
             <i class="bi bi-calculator"></i>
             <span>Калькулятор</span>
         </a>
 
-        <a th:href="@{/analytics}"
+        <a th:href="@{/manager/analytics}"
            th:classappend="${activePage == 'analytics'} ? 'active' : ''">
             <i class="bi bi-bar-chart"></i>
             <span>Аналитика</span>
