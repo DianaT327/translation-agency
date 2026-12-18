@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: translation-agency-postgres
+    environment:
+      POSTGRES_DB: translation_agency
+      POSTGRES_USER: translation_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - translation_agency_data:/var/lib/postgresql
+
+volumes:
+  translation_agency_data:
