@@ -1,0 +1,28 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<header class="topbar" th:fragment="header(pageTitle)">
+
+    <div class="topbar-title" th:text="${pageTitle}">
+        Главная
+    </div>
+
+    <div class="user-profile">
+
+        <div class="user-avatar">
+            <i class="bi bi-person"></i>
+        </div>
+
+        <div class="user-info">
+            <div class="user-name">Менеджер</div>
+            <div class="user-role">Бюро переводов</div>
+        </div>
+
+    </div>
+
+</header>
+
+</body>
+</html>

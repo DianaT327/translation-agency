@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<aside class="sidebar" th:fragment="sidebar(activePage)">
+
+    <div class="brand">
+        <div class="brand-logo">
+            <i class="bi bi-translate"></i>
+        </div>
+
+        <div>
+            <div class="brand-title">Бюро переводов</div>
+            <div class="brand-subtitle">Система управления</div>
+        </div>
+    </div>
+
+    <div class="menu-label">УПРАВЛЕНИЕ</div>
+
+    <nav class="sidebar-nav">
+
+        <a th:href="@{/}"
+           th:classappend="${activePage == 'home'} ? 'active' : ''">
+            <i class="bi bi-grid"></i>
+            <span>Главная</span>
+        </a>
+
+        <a th:href="@{/orders}"
+           th:classappend="${activePage == 'orders'} ? 'active' : ''">
+            <i class="bi bi-clipboard-data"></i>
+            <span>Заказы</span>
+        </a>
+
+        <a th:href="@{/clients}"
+           th:classappend="${activePage == 'clients'} ? 'active' : ''">
+            <i class="bi bi-people"></i>
+            <span>Клиенты</span>
+        </a>
+
+        <a th:href="@{/translators}"
+           th:classappend="${activePage == 'translators'} ? 'active' : ''">
+            <i class="bi bi-person-badge"></i>
+            <span>Переводчики</span>
+        </a>
+
+        <a th:href="@{/tariffs}"
+           th:classappend="${activePage == 'tariffs'} ? 'active' : ''">
+            <i class="bi bi-tags"></i>
+            <span>Тарифы</span>
+        </a>
+
+        <a th:href="@{/calculator}"
+           th:classappend="${activePage == 'calculator'} ? 'active' : ''">
+            <i class="bi bi-calculator"></i>
+            <span>Калькулятор</span>
+        </a>
+
+        <a th:href="@{/analytics}"
+           th:classappend="${activePage == 'analytics'} ? 'active' : ''">
+            <i class="bi bi-bar-chart"></i>
+            <span>Аналитика</span>
+        </a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+        <i class="bi bi-globe2"></i>
+        <span>Translation Agency</span>
+    </div>
+
+</aside>
+
+</body>
+</html>
