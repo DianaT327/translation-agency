@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+<aside class="sidebar" th:fragment="sidebar(activePage)">
+
+    <div class="sidebar-brand">
+
+        <div class="brand-logo">
+            <i class="bi bi-translate"></i>
+        </div>
+
+        <div class="brand-text">
+            <div class="brand-title">Бюро переводов</div>
+            <div class="brand-subtitle">Личный кабинет</div>
+        </div>
+
+    </div>
+
+    <nav class="sidebar-nav">
+
+        <div class="nav-label">МЕНЮ</div>
+
+        <a th:href="@{/client}"
+           class="nav-link"
+           th:classappend="${activePage == 'home'} ? 'active' : ''">
+
+            <i class="bi bi-grid"></i>
+            <span>Главная</span>
+
+        </a>
+
+        <a th:href="@{/client/orders}"
+           class="nav-link"
+           th:classappend="${activePage == 'orders'} ? 'active' : ''">
+
+            <i class="bi bi-clipboard-data"></i>
+            <span>Мои заказы</span>
+
+        </a>
+
+        <a th:href="@{/client/orders/new}"
+           class="nav-link"
+           th:classappend="${activePage == 'new-order'} ? 'active' : ''">
+
+            <i class="bi bi-plus-circle"></i>
+            <span>Новый заказ</span>
+
+        </a>
+
+        <a th:href="@{/client/calculator}"
+           class="nav-link"
+           th:classappend="${activePage == 'calculator'} ? 'active' : ''">
+
+            <i class="bi bi-calculator"></i>
+            <span>Калькулятор</span>
+
+        </a>
+
+        <a th:href="@{/client/profile}"
+           class="nav-link"
+           th:classappend="${activePage == 'profile'} ? 'active' : ''">
+
+            <i class="bi bi-person"></i>
+            <span>Мой профиль</span>
+
+        </a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+        <i class="bi bi-globe2"></i>
+        <span>Translation Agency</span>
+    </div>
+
+</aside>
+
+</body>
+</html>

@@ -127,3 +127,18 @@
         font-size: 23px;
     }
 }
+
+.register-container {
+    max-width: 560px;
+}
+
+.register-container .btn-group .btn {
+    font-size: 14px;
+    padding: 12px 8px;
+}
+
+@media (max-width: 480px) {
+    .register-container .btn-group .btn {
+        font-size: 12px;
+    }
+}
