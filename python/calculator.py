@@ -96,19 +96,3 @@ def calculate_order(
         "estimatedDays": duration,
         "isUrgent": is_urgent
     }
-
-
-if __name__ == "__main__":
-
-    sample_text = "Пример текста для перевода. " * 150
-
-    result = calculate_order(
-        text=sample_text,
-        price_per_page="650.00",
-        urgency_multiplier="1.50",
-        minimum_price="500.00",
-        is_urgent=True,
-        pages_per_day="5"
-    )
-
-    print(result)

@@ -30,11 +30,3 @@ def analyze_text(text: str) -> dict:
         "pageCount": page_count
     }
 
-
-if __name__ == "__main__":
-
-    sample_text = "Добро пожаловать в бюро переводов!"
-
-    result = analyze_text(sample_text)
-
-    print(result)
