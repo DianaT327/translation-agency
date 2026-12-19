@@ -1,6 +1,7 @@
 import sys
 import json
 
+
 from decimal import DecimalException
 
 from text_analysis import analyze_text
@@ -13,6 +14,7 @@ from calculator import (
 
 from translator_selection import rank_translators
 from analytics import calculate_analytics
+from document_parser import extract_pdf_text
 
 
 def process_request(request: dict) -> dict:
@@ -26,11 +28,15 @@ def process_request(request: dict) -> dict:
     if not isinstance(data, dict):
         raise ValueError("Параметры должны быть JSON-объектом")
 
-    if operation == "analyzeText":
+    if operation == "extractPdfText":
 
-        result = analyze_text(
-            data["text"]
-        )
+        result = {
+            "text": extract_pdf_text(data["filePath"])
+        }
+
+    elif operation == "analyzeText":
+
+        result = analyze_text(data["text"])
 
     elif operation == "calculatePrice":
 
