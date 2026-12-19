@@ -44,6 +44,12 @@
             Неверная электронная почта или пароль.
         </div>
 
+        <div class="alert alert-danger"
+             th:if="${param.blocked}">
+            Ваша учётная запись заблокирована.
+            Обратитесь к менеджеру бюро переводов.
+        </div>
+
         <div th:if="${param.logout}"
              class="alert alert-success">
             Вы успешно вышли из системы.

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Клиенты — Бюро переводов</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<aside th:replace="~{fragments/sidebar :: sidebar('clients')}"></aside>
+
+<div class="main-wrapper">
+
+    <header th:replace="~{fragments/header :: header('Клиенты')}"></header>
+
+    <main class="page-content">
+
+        <div class="page-heading mb-4">
+            <div>
+                <h1>Клиенты</h1>
+                <p class="text-muted mb-0">
+                    Управление клиентской базой бюро переводов
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+
+            <div class="col-12 col-md-4">
+                <div class="stat-card">
+                    <div class="stat-card-top">
+                        <span class="stat-label">Всего клиентов</span>
+                        <div class="stat-icon">
+                            <i class="bi bi-people"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" th:text="${totalClients}">0</div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="stat-card">
+                    <div class="stat-card-top">
+                        <span class="stat-label">Физические лица</span>
+                        <div class="stat-icon">
+                            <i class="bi bi-person"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" th:text="${individualClients}">0</div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="stat-card">
+                    <div class="stat-card-top">
+                        <span class="stat-label">Юридические лица</span>
+                        <div class="stat-icon">
+                            <i class="bi bi-building"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" th:text="${legalEntityClients}">0</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="content-card">
+
+            <div class="card-heading mb-4">
+                <h5 class="mb-0">Список клиентов</h5>
+            </div>
+
+            <form th:action="@{/manager/clients}"
+                  method="get"
+                  class="row g-3 mb-4 align-items-end">
+
+                <div class="col-12 col-xl-4">
+                    <label for="search" class="form-label">Поиск</label>
+
+                    <div class="input-group">
+                        <span class="input-group-text bg-white">
+                            <i class="bi bi-search"></i>
+                        </span>
+
+                        <input type="text"
+                               id="search"
+                               name="search"
+                               class="form-control"
+                               placeholder="ФИО, email, организация..."
+                               th:value="${search}">
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6 col-xl-3">
+                    <label for="clientType" class="form-label">
+                        Тип клиента
+                    </label>
+
+                    <select id="clientType"
+                            name="clientType"
+                            class="form-select">
+
+                        <option value="">Все типы</option>
+
+                        <option value="INDIVIDUAL"
+                                th:selected="${clientType == 'INDIVIDUAL'}">
+                            Физические лица
+                        </option>
+
+                        <option value="LEGAL_ENTITY"
+                                th:selected="${clientType == 'LEGAL_ENTITY'}">
+                            Юридические лица
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-6 col-xl-3">
+                    <label for="active" class="form-label">Статус</label>
+
+                    <select id="active"
+                            name="active"
+                            class="form-select">
+
+                        <option value="">Все статусы</option>
+
+                        <option value="true"
+                                th:selected="${active == true}">
+                            Активные
+                        </option>
+
+                        <option value="false"
+                                th:selected="${active == false}">
+                            Заблокированные
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="col-12 col-xl-2">
+                    <div class="d-flex gap-2">
+
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            Найти
+                        </button>
+
+                        <a th:href="@{/manager/clients}"
+                           class="btn btn-outline-secondary"
+                           title="Сбросить фильтры">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+            </form>
+
+            <div class="text-muted small mb-3">
+                Найдено клиентов:
+                <span th:text="${#lists.size(clients)}">0</span>
+            </div>
+
+            <div class="table-responsive"
+                 th:unless="${#lists.isEmpty(clients)}">
+
+                <table class="table align-middle mb-0">
+
+                    <thead>
+                    <tr>
+                        <th>Клиент</th>
+                        <th>Тип клиента</th>
+                        <th>Телефон</th>
+                        <th>Дата регистрации</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="client : ${clients}">
+
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+
+                                <div class="user-avatar">
+                                    <i th:class="${client.clientType == 'INDIVIDUAL'
+                                        ? 'bi bi-person'
+                                        : 'bi bi-building'}"></i>
+                                </div>
+
+                                <div>
+
+                                    <div class="fw-semibold"
+                                         th:text="${client.displayName}">
+                                        Имя клиента
+                                    </div>
+
+                                    <div class="small text-muted"
+                                         th:if="${client.clientType == 'LEGAL_ENTITY'}"
+                                         th:text="${client.fullName}">
+                                    </div>
+
+                                    <div class="small text-muted"
+                                         th:text="${client.email}">
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        </td>
+
+                        <td th:text="${client.clientTypeLabel}"></td>
+
+                        <td th:text="${client.phone != null ? client.phone : '—'}">
+                        </td>
+
+                        <td th:text="${#temporals.format(client.createdAt, 'dd.MM.yyyy')}">
+                        </td>
+
+                        <td>
+                            <span class="badge rounded-pill"
+                                  th:classappend="${client.active
+                                      ? 'text-bg-success'
+                                      : 'text-bg-danger'}"
+                                  th:text="${client.active
+                                      ? 'Активен'
+                                      : 'Заблокирован'}">
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="d-flex gap-2">
+
+                                <a th:href="@{/manager/clients/{id}(id=${client.id})}"
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="Просмотреть клиента">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+
+                                <a th:href="@{/manager/clients/{id}/edit(id=${client.id})}"
+                                   class="btn btn-sm btn-outline-secondary"
+                                   title="Редактировать клиента">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+            <div class="empty-state"
+                 th:if="${#lists.isEmpty(clients)}">
+
+                <i class="bi bi-people"></i>
+
+                <h6>Клиенты не найдены</h6>
+
+                <p class="text-muted mb-0">
+                    Попробуйте изменить параметры поиска
+                </p>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
