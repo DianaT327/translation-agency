@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Главная — Кабинет переводчика</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<aside th:replace="~{fragments/translator-sidebar :: sidebar('home')}"></aside>
+
+<div class="main-wrapper">
+
+    <header th:replace="~{fragments/header :: header('Главная')}"></header>
+
+    <main class="page-content">
+
+        <div class="page-heading">
+            <div>
+                <h1>Добро пожаловать!</h1>
+                <p>Управляйте своими заказами и переводами</p>
+            </div>
+
+            <a th:href="@{/translator/offers}" class="btn btn-primary">
+                <i class="bi bi-envelope me-2"></i>
+                Предложения заказов
+            </a>
+        </div>
+
+        <div class="row g-4 mb-4">
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card h-100">
+                    <div class="stat-card-top">
+                        <span class="stat-label">Новые предложения</span>
+                        <div class="stat-icon">
+                            <i class="bi bi-envelope"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">0</div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card h-100">
+                    <div class="stat-card-top">
+                        <span class="stat-label">В работе</span>
+                        <div class="stat-icon">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">0</div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card h-100">
+                    <div class="stat-card-top">
+                        <span class="stat-label">Выполнено</span>
+                        <div class="stat-icon">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">0</div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card h-100">
+                    <div class="stat-card-top">
+                        <span class="stat-label">Вознаграждение</span>
+                        <div class="stat-icon">
+                            <i class="bi bi-wallet2"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">0 ₽</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="content-card mb-4">
+
+            <div class="card-heading mb-3">
+                <h5 class="mb-0">Новые предложения</h5>
+
+                <a th:href="@{/translator/offers}"
+                   class="btn btn-sm btn-outline-primary">
+                    Все предложения
+                </a>
+            </div>
+
+            <div class="empty-state">
+                <i class="bi bi-envelope fs-1"></i>
+                <h6 class="mt-3">Новых предложений пока нет</h6>
+                <p class="text-muted mb-0">
+                    Здесь будут отображаться предложения от менеджера
+                </p>
+            </div>
+
+        </div>
+
+        <div class="content-card">
+
+            <div class="card-heading mb-3">
+                <h5 class="mb-0">Текущие заказы</h5>
+
+                <a th:href="@{/translator/orders}"
+                   class="btn btn-sm btn-outline-primary">
+                    Все заказы
+                </a>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table align-middle mb-0">
+
+                    <thead>
+                    <tr>
+                        <th>Номер</th>
+                        <th>Название</th>
+                        <th>Языковая пара</th>
+                        <th>Срок выполнения</th>
+                        <th>Вознаграждение</th>
+                        <th>Статус</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr>
+                        <td colspan="6">
+
+                            <div class="empty-state">
+                                <i class="bi bi-clipboard-data fs-1"></i>
+                                <h6 class="mt-3">Заказы пока отсутствуют</h6>
+                                <p class="text-muted mb-0">
+                                    Принятые заказы будут отображаться здесь
+                                </p>
+                            </div>
+
+                        </td>
+                    </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

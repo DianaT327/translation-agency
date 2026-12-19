@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="fields">
+
+    <div class="content-card mb-4">
+        <h5 class="mb-4">Персональные данные</h5>
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <label class="form-label">Фамилия *</label>
+                <input type="text" class="form-control"
+                       th:field="*{lastName}"
+                       maxlength="100" required>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Имя *</label>
+                <input type="text" class="form-control"
+                       th:field="*{firstName}"
+                       maxlength="100" required>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Отчество</label>
+                <input type="text" class="form-control"
+                       th:field="*{middleName}"
+                       maxlength="100">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Телефон</label>
+                <input type="tel" class="form-control"
+                       th:field="*{phone}"
+                       maxlength="30"
+                       placeholder="+7 900 000-00-00">
+            </div>
+
+        </div>
+    </div>
+
+    <div class="content-card mb-4">
+        <h5 class="mb-4">Профессиональные данные</h5>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <label class="form-label">Опыт работы, лет *</label>
+                <input type="number" class="form-control"
+                       th:field="*{experienceYears}"
+                       min="0" max="80" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">
+                    Производительность, страниц в день *
+                </label>
+                <input type="number" class="form-control"
+                       th:field="*{pagesPerDay}"
+                       min="0.01" max="9999.99"
+                       step="0.01" required>
+            </div>
+
+            <div class="col-12">
+                <div class="form-check form-switch">
+                    <input type="checkbox"
+                           class="form-check-input"
+                           th:field="*{available}">
+
+                    <label class="form-check-label" for="available">
+                        Доступен для новых заказов
+                    </label>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="content-card mb-4">
+
+        <h5>Языковые пары</h5>
+
+        <p class="text-muted">
+            Укажите направления, по которым работает переводчик.
+        </p>
+
+        <div id="languagePairs">
+
+            <div class="row g-3 align-items-end mb-3 language-pair"
+                 th:each="pair, stat : *{languagePairs}">
+
+                <div class="col-md-5">
+                    <label class="form-label">Исходный язык *</label>
+
+                    <select class="form-select source-language"
+                            th:field="*{languagePairs[__${stat.index}__].sourceLanguageId}"
+                            required>
+
+                        <option value="">Выберите язык</option>
+
+                        <option th:each="language : ${languages}"
+                                th:value="${language.id()}"
+                                th:text="${language.name()}">
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="col-md-5">
+                    <label class="form-label">Язык перевода *</label>
+
+                    <select class="form-select target-language"
+                            th:field="*{languagePairs[__${stat.index}__].targetLanguageId}"
+                            required>
+
+                        <option value="">Выберите язык</option>
+
+                        <option th:each="language : ${languages}"
+                                th:value="${language.id()}"
+                                th:text="${language.name()}">
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <button type="button"
+                            class="btn btn-outline-danger remove-pair"
+                            title="Удалить пару">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <template id="languagePairTemplate">
+
+            <div class="row g-3 align-items-end mb-3 language-pair">
+
+                <div class="col-md-5">
+                    <label class="form-label">Исходный язык *</label>
+
+                    <select class="form-select source-language" required>
+                        <option value="">Выберите язык</option>
+
+                        <option th:each="language : ${languages}"
+                                th:value="${language.id()}"
+                                th:text="${language.name()}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-5">
+                    <label class="form-label">Язык перевода *</label>
+
+                    <select class="form-select target-language" required>
+                        <option value="">Выберите язык</option>
+
+                        <option th:each="language : ${languages}"
+                                th:value="${language.id()}"
+                                th:text="${language.name()}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <button type="button"
+                            class="btn btn-outline-danger remove-pair"
+                            title="Удалить пару">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+
+            </div>
+        </template>
+
+        <button type="button"
+                class="btn btn-outline-primary"
+                id="addLanguagePair">
+            <i class="bi bi-plus-lg me-2"></i>
+            Добавить языковую пару
+        </button>
+
+    </div>
+
+    <div class="content-card mb-4">
+
+        <h5>Специализации</h5>
+
+        <p class="text-muted">
+            Выберите одну или несколько специализаций.
+        </p>
+
+        <div class="row g-3">
+
+            <div class="col-md-6"
+                 th:each="specialization : ${specializations}">
+
+                <div class="form-check">
+
+                    <input type="checkbox"
+                           class="form-check-input"
+                           th:field="*{specializationIds}"
+                           th:value="${specialization.id()}">
+
+                    <label class="form-check-label"
+                           th:for="${#ids.prev('specializationIds')}"
+                           th:text="${specialization.name()}">
+                    </label>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
