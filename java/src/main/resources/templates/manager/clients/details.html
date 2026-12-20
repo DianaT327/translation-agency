@@ -198,7 +198,7 @@
 
                         <div class="fw-semibold"
                              th:attr="data-datetime=${client.createdAt.toInstant().toString()}"
-                             th:text="${#temporals.format(client.createdAt, 'dd.MM.yyyy HH:mm')}"
+                             th:text="${#temporals.format(client.createdAt, 'dd.MM.yyyy HH:mm')}">
                         </div>
                     </div>
 
