@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Аналитика — Бюро переводов</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<aside th:replace="~{fragments/sidebar :: sidebar('analytics')}"></aside>
+
+<div class="main-wrapper">
+
+    <header th:replace="~{fragments/header :: header('Аналитика')}"></header>
+
+    <main class="page-content">
+
+        <div class="page-heading mb-4">
+            <div>
+                <h2>Аналитика</h2>
+                <p class="text-muted mb-0">
+                    Статистика деятельности бюро переводов
+                </p>
+            </div>
+        </div>
+
+        <section class="content-card mb-4">
+
+            <h5 class="mb-3">
+                <i class="bi bi-calendar-range me-2 text-primary"></i>
+                Отчётный период
+            </h5>
+
+            <form th:action="@{/manager/analytics}"
+                  th:object="${periodDto}"
+                  method="get">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-lg-4">
+
+                        <label for="period" class="form-label">
+                            Период
+                        </label>
+
+                        <select id="period"
+                                class="form-select"
+                                th:field="*{period}">
+
+                            <option value="ALL">
+                                За всё время
+                            </option>
+
+                            <option value="CURRENT_MONTH">
+                                Текущий месяц
+                            </option>
+
+                            <option value="PREVIOUS_MONTH">
+                                Предыдущий месяц
+                            </option>
+
+                            <option value="CURRENT_YEAR">
+                                Текущий год
+                            </option>
+
+                            <option value="CUSTOM">
+                                Произвольный период
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-lg-3"
+                         id="startDateBlock">
+
+                        <label for="startDate" class="form-label">
+                            Начальная дата
+                        </label>
+
+                        <input type="date"
+                               id="startDate"
+                               class="form-control"
+                               th:field="*{startDate}">
+
+                    </div>
+
+                    <div class="col-lg-3"
+                         id="endDateBlock">
+
+                        <label for="endDate" class="form-label">
+                            Конечная дата
+                        </label>
+
+                        <input type="date"
+                               id="endDate"
+                               class="form-control"
+                               th:field="*{endDate}">
+
+                    </div>
+
+                    <div class="col-lg-2">
+
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+
+                            <i class="bi bi-funnel me-2"></i>
+                            Применить
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+            <div th:if="${period != null}"
+                 class="text-muted small mt-3">
+
+                <i class="bi bi-info-circle me-1"></i>
+
+                Выбранный период:
+
+                <span th:text="${period.label()}"></span>
+
+                <span th:if="${period.startDate() != null
+                              and period.endDate() != null}">
+
+                    (<span th:text="${#temporals.format(period.startDate(), 'dd.MM.yyyy')}"></span>
+                    —
+                    <span th:text="${#temporals.format(period.endDate(), 'dd.MM.yyyy')}"></span>)
+
+                </span>
+
+            </div>
+
+        </section>
+
+        <div th:if="${analyticsError != null}"
+             class="alert alert-danger">
+
+            <i class="bi bi-exclamation-circle me-2"></i>
+
+            <span th:text="${analyticsError}"></span>
+
+        </div>
+
+        <div th:if="${analytics != null}">
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-sm-6 col-xl-3">
+
+                    <div class="stat-card h-100">
+
+                        <div class="stat-card-top">
+
+                            <span class="stat-label">
+                                Всего заказов
+                            </span>
+
+                            <div class="stat-icon">
+                                <i class="bi bi-clipboard-data"></i>
+                            </div>
+
+                        </div>
+
+                        <div class="stat-value"
+                             th:text="${analytics.totalOrders()}">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+
+                    <div class="stat-card h-100">
+
+                        <div class="stat-card-top">
+
+                            <span class="stat-label">
+                                Активные заказы
+                            </span>
+
+                            <div class="stat-icon">
+                                <i class="bi bi-hourglass-split"></i>
+                            </div>
+
+                        </div>
+
+                        <div class="stat-value"
+                             th:text="${analytics.openOrders()}">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+
+                    <div class="stat-card h-100">
+
+                        <div class="stat-card-top">
+
+                            <span class="stat-label">
+                                Выполнено заказов
+                            </span>
+
+                            <div class="stat-icon">
+                                <i class="bi bi-check-circle"></i>
+                            </div>
+
+                        </div>
+
+                        <div class="stat-value"
+                             th:text="${analytics.completedOrders()}">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+
+                    <div class="stat-card h-100">
+
+                        <div class="stat-card-top">
+
+                            <span class="stat-label">
+                                Отменено заказов
+                            </span>
+
+                            <div class="stat-icon">
+                                <i class="bi bi-x-circle"></i>
+                            </div>
+
+                        </div>
+
+                        <div class="stat-value"
+                             th:text="${analytics.cancelledOrders()}">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+
+                    <div class="stat-card h-100">
+
+                        <div class="stat-card-top">
+
+                            <span class="stat-label">
+                                Общая выручка
+                            </span>
+
+                            <div class="stat-icon">
+                                <i class="bi bi-wallet2"></i>
+                            </div>
+
+                        </div>
+
+                        <div class="stat-value"
+                             th:text="${#numbers.formatDecimal(analytics.totalRevenue(), 1, 'WHITESPACE', 2, 'COMMA') + ' ₽'}">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+
+                    <div class="stat-card h-100">
+
+                        <div class="stat-card-top">
+
+                            <span class="stat-label">
+                                Средний чек
+                            </span>
+
+                            <div class="stat-icon">
+                                <i class="bi bi-receipt"></i>
+                            </div>
+
+                        </div>
+
+                        <div class="stat-value"
+                             th:text="${#numbers.formatDecimal(analytics.averageCheck(), 1, 'WHITESPACE', 2, 'COMMA') + ' ₽'}">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+
+                    <div class="stat-card h-100">
+
+                        <div class="stat-card-top">
+
+                            <span class="stat-label">
+                                Процент выполнения
+                            </span>
+
+                            <div class="stat-icon">
+                                <i class="bi bi-graph-up-arrow"></i>
+                            </div>
+
+                        </div>
+
+                        <div class="stat-value"
+                             th:text="${#numbers.formatDecimal(analytics.completionRate(), 1, 1) + '%'}">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+
+                    <div class="stat-card h-100">
+
+                        <div class="stat-card-top">
+
+                            <span class="stat-label">
+                                Процент отмены
+                            </span>
+
+                            <div class="stat-icon">
+                                <i class="bi bi-graph-down-arrow"></i>
+                            </div>
+
+                        </div>
+
+                        <div class="stat-value"
+                             th:text="${#numbers.formatDecimal(analytics.cancellationRate(), 1, 1) + '%'}">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <section class="content-card mb-4">
+
+                <div class="d-flex flex-wrap
+                            justify-content-between
+                            align-items-center gap-2 mb-4">
+
+                    <div>
+
+                        <h5 class="mb-1">
+                            <i class="bi bi-bar-chart me-2 text-primary"></i>
+                            Динамика выручки
+                        </h5>
+
+                        <p class="text-muted small mb-0">
+                            Сумма полученных платежей по месяцам
+                        </p>
+
+                    </div>
+
+                    <span class="badge text-bg-light border p-2"
+                          th:text="${'Оплачено заказов: ' + analytics.paidOrders()}">
+                    </span>
+
+                </div>
+
+                <div th:if="${!#lists.isEmpty(analytics.monthlyRevenue())}"
+                     style="height: 300px; position: relative;">
+
+                    <canvas id="revenueChart"></canvas>
+
+                </div>
+
+                <div th:if="${#lists.isEmpty(analytics.monthlyRevenue())}"
+                     class="empty-state">
+
+                    <i class="bi bi-wallet2 fs-2"></i>
+
+                    <p class="mt-2 mb-0">
+                        За выбранный период платежи отсутствуют
+                    </p>
+
+                </div>
+
+            </section>
+
+            <div class="row g-4 mb-4">
+
+                <div class="col-xl-6">
+
+                    <section class="content-card h-100">
+
+                        <h5 class="mb-1">
+                            <i class="bi bi-pie-chart me-2 text-primary"></i>
+                            Статусы заказов
+                        </h5>
+
+                        <p class="text-muted small mb-4">
+                            Распределение по текущим состояниям
+                        </p>
+
+                        <div th:if="${!#lists.isEmpty(analytics.statusDistribution())}"
+                             style="height: 320px; position: relative;">
+
+                            <canvas id="statusChart"></canvas>
+
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(analytics.statusDistribution())}"
+                             class="empty-state">
+
+                            <i class="bi bi-pie-chart fs-2"></i>
+
+                            <p class="mt-2 mb-0">
+                                Заказы отсутствуют
+                            </p>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+                <div class="col-xl-6">
+
+                    <section class="content-card h-100">
+
+                        <h5 class="mb-1">
+                            <i class="bi bi-translate me-2 text-primary"></i>
+                            Языковые пары
+                        </h5>
+
+                        <p class="text-muted small mb-4">
+                            Востребованность направлений перевода
+                        </p>
+
+                        <div th:if="${!#lists.isEmpty(analytics.languagePairDistribution())}"
+                             style="min-height: 320px; position: relative;"
+                             id="languageChartContainer">
+
+                            <canvas id="languageChart"></canvas>
+
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(analytics.languagePairDistribution())}"
+                             class="empty-state">
+
+                            <i class="bi bi-translate fs-2"></i>
+
+                            <p class="mt-2 mb-0">
+                                Данные отсутствуют
+                            </p>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+            </div>
+
+            <section class="content-card mb-4">
+
+                <h5 class="mb-1">
+                    <i class="bi bi-bookmarks me-2 text-primary"></i>
+                    Специализации
+                </h5>
+
+                <p class="text-muted small mb-4">
+                    Распределение заказов по тематике перевода
+                </p>
+
+                <div th:if="${!#lists.isEmpty(analytics.specializationDistribution())}"
+                     style="min-height: 300px; position: relative;"
+                     id="specializationChartContainer">
+
+                    <canvas id="specializationChart"></canvas>
+
+                </div>
+
+                <div th:if="${#lists.isEmpty(analytics.specializationDistribution())}"
+                     class="empty-state">
+
+                    <i class="bi bi-bookmarks fs-2"></i>
+
+                    <p class="mt-2 mb-0">
+                        Данные отсутствуют
+                    </p>
+
+                </div>
+
+            </section>
+
+            <div class="alert alert-light border mb-0">
+
+                <i class="bi bi-info-circle me-2"></i>
+
+                Заказы учитываются по дате создания,
+                платежи — по дате оплаты.
+                Отчётный период определяется по московскому времени.
+
+                Выручка отражает сумму полученных платежей
+                без вычета расходов организации.
+
+            </div>
+
+            <script th:inline="javascript">
+
+                window.analyticsData = {
+
+                    monthlyRevenue:
+                        [[${analytics.monthlyRevenue()}]],
+
+                    statusDistribution:
+                        [[${analytics.statusDistribution()}]],
+
+                    languagePairDistribution:
+                        [[${analytics.languagePairDistribution()}]],
+
+                    specializationDistribution:
+                        [[${analytics.specializationDistribution()}]]
+
+                };
+
+            </script>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+<script th:src="@{/js/analytics.js}"></script>
+
+</body>
+</html>
