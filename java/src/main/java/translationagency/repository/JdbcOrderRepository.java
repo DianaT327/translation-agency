@@ -11,6 +11,7 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.math.BigDecimal;
 
 @Repository
 public class JdbcOrderRepository implements OrderRepository {
@@ -188,22 +189,14 @@ public class JdbcOrderRepository implements OrderRepository {
             long changedBy
     ) throws SQLException {
 
-        String sql = """
-                INSERT INTO order_status_history (
-                    order_id, old_status, new_status,
-                    changed_by, comment
-                )
-                VALUES (?, NULL, 'NEW', ?, 'Заказ создан')
-                """;
-
-        try (PreparedStatement statement =
-                     connection.prepareStatement(sql)) {
-
-            statement.setLong(1, orderId);
-            statement.setLong(2, changedBy);
-
-            statement.executeUpdate();
-        }
+        insertStatusHistory(
+                connection,
+                orderId,
+                null,
+                OrderStatus.NEW,
+                changedBy,
+                "Заказ создан"
+        );
     }
 
     @Override
@@ -449,5 +442,173 @@ public class JdbcOrderRepository implements OrderRepository {
                 result.getInt("version_number"),
                 result.getObject("uploaded_at", OffsetDateTime.class)
         );
+    }
+
+    @Override
+    public boolean proposeTerms(
+            long orderId,
+            long managerId,
+            Long tariffId,
+            BigDecimal totalPrice,
+            LocalDate agreedDeadline
+    ) {
+
+        String sql = """
+            UPDATE orders
+            SET manager_id = ?,
+                tariff_id = ?,
+                total_price = ?,
+                agreed_deadline = ?,
+                status = 'AWAITING_APPROVAL',
+                updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+              AND status = 'NEW'
+            """;
+
+        try (Connection connection =
+                     databaseConnection.getConnection()) {
+
+            connection.setAutoCommit(false);
+
+            try (PreparedStatement statement =
+                         connection.prepareStatement(sql)) {
+
+                statement.setLong(1, managerId);
+                statement.setObject(2, tariffId, Types.BIGINT);
+                statement.setBigDecimal(3, totalPrice);
+                statement.setObject(4, agreedDeadline);
+                statement.setLong(5, orderId);
+
+                if (statement.executeUpdate() != 1) {
+                    connection.rollback();
+                    return false;
+                }
+
+                insertStatusHistory(
+                        connection,
+                        orderId,
+                        OrderStatus.NEW,
+                        OrderStatus.AWAITING_APPROVAL,
+                        managerId,
+                        "Менеджер предложил стоимость и срок выполнения"
+                );
+
+                connection.commit();
+
+                return true;
+
+            } catch (SQLException | RuntimeException e) {
+                connection.rollback();
+                throw e;
+            }
+
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "Не удалось сохранить условия заказа", e
+            );
+        }
+    }
+
+    @Override
+    public boolean respondToTerms(
+            long orderId,
+            long clientId,
+            long userId,
+            boolean accepted
+    ) {
+
+        OrderStatus newStatus = accepted
+                ? OrderStatus.APPROVED
+                : OrderStatus.CANCELLED;
+
+        String comment = accepted
+                ? "Клиент согласовал условия заказа"
+                : "Клиент отклонил условия заказа";
+
+        String sql = """
+            UPDATE orders
+            SET status = ?,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+              AND client_id = ?
+              AND status = 'AWAITING_APPROVAL'
+            """;
+
+        try (Connection connection =
+                     databaseConnection.getConnection()) {
+
+            connection.setAutoCommit(false);
+
+            try (PreparedStatement statement =
+                         connection.prepareStatement(sql)) {
+
+                statement.setString(1, newStatus.name());
+                statement.setLong(2, orderId);
+                statement.setLong(3, clientId);
+
+                if (statement.executeUpdate() != 1) {
+                    connection.rollback();
+                    return false;
+                }
+
+                insertStatusHistory(
+                        connection,
+                        orderId,
+                        OrderStatus.AWAITING_APPROVAL,
+                        newStatus,
+                        userId,
+                        comment
+                );
+
+                connection.commit();
+
+                return true;
+
+            } catch (SQLException | RuntimeException e) {
+                connection.rollback();
+                throw e;
+            }
+
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "Не удалось сохранить решение клиента", e
+            );
+        }
+    }
+
+    private void insertStatusHistory(
+            Connection connection,
+            long orderId,
+            OrderStatus oldStatus,
+            OrderStatus newStatus,
+            long changedBy,
+            String comment
+    ) throws SQLException {
+
+        String sql = """
+            INSERT INTO order_status_history (
+                order_id,
+                old_status,
+                new_status,
+                changed_by,
+                comment
+            )
+            VALUES (?, ?, ?, ?, ?)
+            """;
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setLong(1, orderId);
+            statement.setString(
+                    2,
+                    oldStatus == null ? null : oldStatus.name()
+            );
+            statement.setString(3, newStatus.name());
+            statement.setLong(4, changedBy);
+            statement.setString(5, comment);
+
+            statement.executeUpdate();
+        }
     }
 }

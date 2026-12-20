@@ -56,6 +56,11 @@
              th:text="${successMessage}">
         </div>
 
+        <div th:if="${formError != null}"
+             class="alert alert-danger"
+             th:text="${formError}">
+        </div>
+
         <div th:if="${manager and !order.hasTariff()
                      and order.status().name() == 'NEW'}"
              class="alert alert-warning">
@@ -217,22 +222,216 @@
             </p>
         </div>
 
-        <div th:if="${order.status().name() == 'NEW'}"
-             class="content-card">
+
+        <div th:if="${manager and order.status().name() == 'NEW'}"
+             class="content-card mb-4">
+
+            <h5 class="mb-3">Определение условий заказа</h5>
+
+            <div th:if="${calculationError != null}"
+                 class="alert alert-warning"
+                 th:text="${calculationError}">
+            </div>
+
+            <div th:if="${recommendation != null}"
+                 class="bg-light border rounded p-3 mb-4">
+
+                <div class="row">
+
+                    <div class="col-md-6">
+
+                        <p class="text-muted mb-1">
+                            Рекомендуемая стоимость
+                        </p>
+
+                        <h4 th:if="${recommendation.hasTariff()}"
+                            class="text-primary"
+                            th:text="|${#numbers.formatDecimal(recommendation.recommendedPrice(), 1, 2)} ₽|">
+                        </h4>
+
+                        <h5 th:unless="${recommendation.hasTariff()}">
+                            Определяется вручную
+                        </h5>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <p class="text-muted mb-1">
+                            Предполагаемая продолжительность
+                        </p>
+
+                        <h4 th:text="|${recommendation.estimatedDays()} дн.|">
+                        </h4>
+
+                    </div>
+                </div>
+
+                <small class="text-muted">
+                    Расчёт является предварительным.
+                    Менеджер может изменить стоимость и срок.
+                </small>
+
+            </div>
+
+            <form th:action="@{/manager/orders/{id}/terms(id=${order.id()})}"
+                  th:object="${termsDto}"
+                  method="post">
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label">
+                            Окончательная стоимость, ₽ *
+                        </label>
+
+                        <input type="number"
+                               class="form-control"
+                               th:field="*{totalPrice}"
+                               min="0.01"
+                               max="9999999999.99"
+                               step="0.01"
+                               required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label">
+                            Предлагаемый срок *
+                        </label>
+
+                        <input type="date"
+                               class="form-control"
+                               th:field="*{agreedDeadline}"
+                               th:min="${today}"
+                               required>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+
+                    <i class="bi bi-send me-2"></i>
+                    Отправить условия клиенту
+
+                </button>
+
+            </form>
+        </div>
+
+        <div th:if="${!manager and order.status().name() == 'NEW'}"
+             class="content-card mb-4">
 
             <h5 class="mb-3">Обработка заказа</h5>
 
             <div class="alert alert-info mb-0">
 
                 <i class="bi bi-clock-history me-2"></i>
+                Ожидайте рассмотрения заявки менеджером.
 
-                <span th:text="${manager
-                    ? 'Необходимо определить стоимость и сроки выполнения.'
-                    : 'Ожидайте рассмотрения заявки менеджером.'}">
-                </span>
             </div>
         </div>
 
+        <div th:if="${order.status().name() == 'AWAITING_APPROVAL'}"
+             class="content-card mb-4">
+
+            <h5 class="mb-3">Согласование условий заказа</h5>
+
+            <div th:if="${manager}"
+                 class="alert alert-info mb-0">
+
+                <i class="bi bi-clock-history me-2"></i>
+                Условия отправлены. Ожидается решение клиента.
+
+            </div>
+
+            <div th:unless="${manager}">
+
+                <p class="text-muted">
+                    Менеджер определил стоимость и срок выполнения перевода.
+                </p>
+
+                <div class="row mb-3">
+
+                    <div class="col-md-6">
+
+                        <p class="text-muted mb-1">Стоимость</p>
+
+                        <h4 class="text-primary"
+                            th:text="|${#numbers.formatDecimal(order.totalPrice(), 1, 2)} ₽|">
+                        </h4>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <p class="text-muted mb-1">Срок выполнения</p>
+
+                        <h4 th:text="${#temporals.format(order.agreedDeadline(), 'dd.MM.yyyy')}">
+                        </h4>
+
+                    </div>
+                </div>
+
+                <form th:action="@{/client/orders/{id}/terms/respond(id=${order.id()})}"
+                      method="post"
+                      class="d-flex flex-wrap gap-2">
+
+                    <button type="submit"
+                            name="accepted"
+                            value="true"
+                            class="btn btn-primary">
+
+                        <i class="bi bi-check-lg me-2"></i>
+                        Принять условия
+
+                    </button>
+
+                    <button type="submit"
+                            name="accepted"
+                            value="false"
+                            class="btn btn-outline-danger"
+                            onclick="return confirm('Вы действительно хотите отклонить условия и отменить заказ?')">
+
+                        <i class="bi bi-x-lg me-2"></i>
+                        Отклонить условия
+
+                    </button>
+
+                </form>
+            </div>
+        </div>
+
+        <div th:if="${order.status().name() == 'APPROVED'}"
+             class="content-card mb-4">
+
+            <h5 class="mb-3">Обработка заказа</h5>
+
+            <div class="alert alert-success mb-0">
+
+                <i class="bi bi-check-circle me-2"></i>
+
+                <span th:text="${manager
+            ? 'Клиент согласовал условия. Необходимо подобрать переводчика.'
+            : 'Условия согласованы. Ожидайте назначения переводчика.'}">
+        </span>
+
+            </div>
+        </div>
+
+        <div th:if="${order.status().name() == 'CANCELLED'}"
+             class="content-card mb-4">
+
+            <h5 class="mb-3">Обработка заказа</h5>
+
+            <div class="alert alert-secondary mb-0">
+
+                <i class="bi bi-x-circle me-2"></i>
+                Заказ отменён. Дальнейшая обработка прекращена.
+
+            </div>
+        </div>
     </main>
 </div>
 

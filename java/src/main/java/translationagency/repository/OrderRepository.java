@@ -6,6 +6,8 @@ import translationagency.model.OrderDocument;
 import translationagency.model.OrderStatus;
 import translationagency.model.StoredDocument;
 import translationagency.model.TextAnalysisResult;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 import java.util.List;
 import java.util.Optional;
@@ -37,4 +39,19 @@ public interface OrderRepository {
     Optional<Order> findById(long id);
 
     List<OrderDocument> findDocumentsByOrderId(long orderId);
+
+    boolean proposeTerms(
+            long orderId,
+            long managerId,
+            Long tariffId,
+            BigDecimal totalPrice,
+            LocalDate agreedDeadline
+    );
+
+    boolean respondToTerms(
+            long orderId,
+            long clientId,
+            long userId,
+            boolean accepted
+    );
 }

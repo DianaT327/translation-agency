@@ -13,6 +13,8 @@ import translationagency.dto.OrderCreateDto;
 import translationagency.model.Order;
 import translationagency.model.OrderStatus;
 import translationagency.service.OrderService;
+import translationagency.dto.OrderTermsDto;
+import translationagency.model.OrderRecommendation;
 
 import java.time.LocalDate;
 
@@ -128,15 +130,13 @@ public class OrderController {
             "/manager/orders/{id}",
             "/client/orders/{id}"
     })
+
     public String details(
             @PathVariable long id,
             Authentication authentication,
             Model model
     ) {
-
-        Order order = orderService.getOrder(
-                id, authentication
-        );
+        Order order = orderService.getOrder(id, authentication);
 
         model.addAttribute("order", order);
 
@@ -146,6 +146,45 @@ public class OrderController {
         );
 
         prepareCommonModel(model, authentication);
+
+        if (isManager(authentication)
+                && order.status() == OrderStatus.NEW) {
+
+            OrderTermsDto dto = new OrderTermsDto();
+
+            try {
+                OrderRecommendation recommendation =
+                        orderService.getRecommendation(
+                                id, authentication
+                        );
+
+                model.addAttribute(
+                        "recommendation", recommendation
+                );
+
+                dto.setTotalPrice(
+                        recommendation.recommendedPrice()
+                );
+
+                dto.setAgreedDeadline(
+                        recommendation.recommendedDeadline()
+                );
+
+            } catch (IllegalStateException | IllegalArgumentException e) {
+
+                model.addAttribute(
+                        "calculationError",
+                        "Автоматический расчёт недоступен. "
+                                + "Укажите условия вручную."
+                );
+            }
+
+            if (!model.containsAttribute("termsDto")) {
+                model.addAttribute("termsDto", dto);
+            }
+
+            model.addAttribute("today", LocalDate.now());
+        }
 
         return "orders/details";
     }
@@ -213,5 +252,101 @@ public class OrderController {
                         authority.getAuthority()
                                 .equals("ROLE_MANAGER")
                 );
+    }
+
+    @PostMapping("/manager/orders/{id}/terms")
+    public String proposeTerms(
+            @PathVariable long id,
+            @Valid @ModelAttribute("termsDto")
+            OrderTermsDto dto,
+            BindingResult bindingResult,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes
+    ) {
+
+        if (bindingResult.hasErrors()) {
+
+            redirectAttributes.addFlashAttribute(
+                    "formError",
+                    "Проверьте стоимость и срок выполнения заказа"
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "termsDto", dto
+            );
+
+            return "redirect:/manager/orders/" + id;
+        }
+
+        try {
+            orderService.proposeTerms(
+                    id, dto, authentication
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Условия заказа отправлены клиенту"
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "formError", e.getMessage()
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "termsDto", dto
+            );
+
+        } catch (IllegalStateException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "formError",
+                    "Не удалось сохранить условия заказа"
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "termsDto", dto
+            );
+        }
+
+        return "redirect:/manager/orders/" + id;
+    }
+
+    @PostMapping("/client/orders/{id}/terms/respond")
+    public String respondToTerms(
+            @PathVariable long id,
+            @RequestParam boolean accepted,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes
+    ) {
+
+        try {
+            orderService.respondToTerms(
+                    id, accepted, authentication
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    accepted
+                            ? "Условия заказа согласованы"
+                            : "Заказ отменён"
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "formError", e.getMessage()
+            );
+
+        } catch (IllegalStateException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "formError",
+                    "Не удалось сохранить решение"
+            );
+        }
+
+        return "redirect:/client/orders/" + id;
     }
 }
