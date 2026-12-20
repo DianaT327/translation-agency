@@ -15,6 +15,7 @@ import translationagency.model.OrderStatus;
 import translationagency.service.OrderService;
 import translationagency.dto.OrderTermsDto;
 import translationagency.model.OrderRecommendation;
+import translationagency.repository.OrderOfferRepository;
 
 import java.time.LocalDate;
 
@@ -22,9 +23,14 @@ import java.time.LocalDate;
 public class OrderController {
 
     private final OrderService orderService;
+    private final OrderOfferRepository offerRepository;
 
-    public OrderController(OrderService orderService) {
+    public OrderController(
+            OrderService orderService,
+            OrderOfferRepository offerRepository
+    ) {
         this.orderService = orderService;
+        this.offerRepository = offerRepository;
     }
 
     @GetMapping({"/manager/orders", "/client/orders"})
@@ -184,6 +190,15 @@ public class OrderController {
             }
 
             model.addAttribute("today", LocalDate.now());
+        }
+
+        if (isManager(authentication)
+                && order.status() == OrderStatus.AWAITING_TRANSLATOR) {
+
+            model.addAttribute(
+                    "pendingOffer",
+                    offerRepository.findPendingOffer(id)
+            );
         }
 
         return "orders/details";

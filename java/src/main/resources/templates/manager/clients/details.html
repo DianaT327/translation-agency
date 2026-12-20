@@ -197,7 +197,8 @@
                         </div>
 
                         <div class="fw-semibold"
-                             th:text="${#temporals.format(client.createdAt, 'dd.MM.yyyy HH:mm')}">
+                             th:attr="data-datetime=${client.createdAt.toInstant().toString()}"
+                             th:text="${#temporals.format(client.createdAt, 'dd.MM.yyyy HH:mm')}"
                         </div>
                     </div>
 
@@ -249,6 +250,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
+<script th:src="@{/js/datetime.js}"></script>
 </body>
 </html>

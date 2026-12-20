@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Предложения</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<aside th:replace="~{fragments/translator-sidebar :: sidebar('offers')}"></aside>
+
+<div class="main-wrapper">
+
+    <header th:replace="~{fragments/header :: header('Предложения')}"></header>
+
+    <main class="page-content">
+
+        <div class="page-heading mb-4">
+
+            <div>
+
+                <h2>Предложения</h2>
+
+                <p class="text-muted mb-0">
+                    Предложения менеджера о выполнении переводов
+                </p>
+
+            </div>
+
+        </div>
+
+        <div th:if="${successMessage != null}"
+             class="alert alert-success"
+             th:text="${successMessage}">
+        </div>
+
+        <div th:if="${formError != null}"
+             class="alert alert-danger"
+             th:text="${formError}">
+        </div>
+
+        <div class="row g-4 mb-4">
+
+            <div class="col-md-6">
+
+                <div class="stat-card">
+
+                    <div class="stat-card-top">
+
+                        <div class="stat-icon">
+                            <i class="bi bi-envelope"></i>
+                        </div>
+
+                    </div>
+
+                    <div class="stat-label">
+                        Всего предложений
+                    </div>
+
+                    <div class="stat-value"
+                         th:text="${#lists.size(offers)}">
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <div class="stat-card">
+
+                    <div class="stat-card-top">
+
+                        <div class="stat-icon">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+
+                    </div>
+
+                    <div class="stat-label">
+                        Ожидают ответа
+                    </div>
+
+                    <div class="stat-value"
+                         th:text="${pendingCount}">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div th:if="${#lists.isEmpty(offers)}"
+             class="content-card text-center py-5">
+
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+
+            <h5 class="mt-3">
+                Предложений пока нет
+            </h5>
+
+            <p class="text-muted mb-0">
+                Здесь будут отображаться предложения менеджера.
+            </p>
+
+        </div>
+
+        <div th:each="offer : ${offers}"
+             class="content-card mb-4">
+
+            <div class="d-flex justify-content-between
+                        align-items-start mb-4">
+
+                <div>
+
+                    <p class="text-muted mb-1"
+                       th:text="|Заказ №${offer.orderId()}|">
+                    </p>
+
+                    <h5 th:text="${offer.orderTitle()}">
+                    </h5>
+
+                    <small class="text-muted"
+                           th:attr="data-datetime=${offer.createdAt().toInstant().toString()}"
+                           th:text="${#temporals.format(
+                               offer.createdAt(),
+                               'dd.MM.yyyy HH:mm'
+                           )}">
+                    </small>
+
+                </div>
+
+                <span class="badge"
+                      th:classappend="${offer.pending
+                          ? 'text-bg-warning'
+                          : (offer.status() == 'ACCEPTED'
+                              ? 'text-bg-success'
+                              : 'text-bg-secondary')}"
+                      th:text="${offer.statusLabel}">
+                </span>
+
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-md">
+
+                    <p class="text-muted mb-1">
+                        Языковая пара
+                    </p>
+
+                    <div class="fw-semibold"
+                         th:text="${offer.languagePair}">
+                    </div>
+
+                </div>
+
+                <div class="col-md">
+
+                    <p class="text-muted mb-1">
+                        Специализация
+                    </p>
+
+                    <div class="fw-semibold"
+                         th:text="${offer.specializationName()}">
+                    </div>
+
+                </div>
+
+                <div class="col-md">
+
+                    <p class="text-muted mb-1">
+                        Условных страниц
+                    </p>
+
+                    <div class="fw-semibold"
+                         th:text="${offer.pageCount()}">
+                    </div>
+
+                </div>
+
+                <div class="col-md">
+
+                    <p class="text-muted mb-1">
+                        Срок выполнения
+                    </p>
+
+                    <div class="fw-semibold"
+                         th:text="${#temporals.format(
+                             offer.agreedDeadline(),
+                             'dd.MM.yyyy'
+                         )}">
+                    </div>
+
+                </div>
+
+                <div class="col-md">
+
+                    <p class="text-muted mb-1">
+                        Вознаграждение
+                    </p>
+
+                    <h5 class="text-primary"
+                        th:text="|${#numbers.formatDecimal(
+                            offer.offeredReward(), 1, 2
+                        )} ₽|">
+                    </h5>
+
+                </div>
+
+            </div>
+
+            <div th:if="${offer.pending}">
+
+                <hr class="my-4">
+
+                <form th:action="@{/translator/offers/{id}/respond(id=${offer.id()})}"
+                      method="post">
+
+                    <div class="mb-3">
+
+                        <label class="form-label"
+                               th:for="|comment-${offer.id()}|">
+                            Комментарий к ответу
+                        </label>
+
+                        <textarea class="form-control"
+                                  th:id="|comment-${offer.id()}|"
+                                  name="comment"
+                                  rows="3"
+                                  maxlength="2000"
+                                  placeholder="При необходимости укажите комментарий"></textarea>
+
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+
+                        <button type="submit"
+                                name="accepted"
+                                value="true"
+                                class="btn btn-success"
+                                onclick="return confirm('Принять предложение и приступить к выполнению заказа?')">
+
+                            <i class="bi bi-check-lg me-2"></i>
+                            Принять предложение
+
+                        </button>
+
+                        <button type="submit"
+                                name="accepted"
+                                value="false"
+                                class="btn btn-outline-danger"
+                                onclick="return confirm('Отклонить предложение?')">
+
+                            <i class="bi bi-x-lg me-2"></i>
+                            Отклонить предложение
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            <div th:if="${offer.status() == 'ACCEPTED'}"
+                 class="alert alert-success mt-4 mb-0">
+
+                <i class="bi bi-check-circle me-2"></i>
+                Вы приняли предложение. Заказ назначен вам.
+
+            </div>
+
+            <div th:if="${offer.status() == 'REJECTED'}"
+                 class="alert alert-secondary mt-4 mb-0">
+
+                <i class="bi bi-info-circle me-2"></i>
+                Вы отклонили это предложение.
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/datetime.js}"></script>
+</body>
+</html>

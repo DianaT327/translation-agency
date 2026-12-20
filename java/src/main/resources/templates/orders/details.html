@@ -4,14 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
+
     <title>Карточка заказа</title>
 
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
+
 <body>
 
 <th:block th:if="${manager}">
@@ -29,7 +33,9 @@
     <main class="page-content">
 
         <div class="page-heading mb-4">
+
             <div>
+
                 <p class="text-muted mb-1"
                    th:text="|Заказ №${order.id()}|"></p>
 
@@ -42,13 +48,17 @@
                       class="badge text-bg-danger ms-1">
                     Срочный
                 </span>
+
             </div>
 
             <a th:href="@{${ordersPath}}"
                class="btn btn-outline-secondary">
+
                 <i class="bi bi-arrow-left me-2"></i>
                 К заказам
+
             </a>
+
         </div>
 
         <div th:if="${successMessage != null}"
@@ -68,62 +78,97 @@
             <i class="bi bi-exclamation-triangle me-2"></i>
             Действующий тариф отсутствует.
             Необходимо индивидуально определить стоимость перевода.
+
         </div>
 
         <div class="row g-4 mb-4">
 
             <div class="col-lg-7">
+
                 <div class="content-card h-100">
 
                     <h5 class="mb-4">Информация о заказе</h5>
 
                     <dl class="row mb-0">
 
-                        <dt class="col-sm-5 text-muted">Клиент</dt>
-                        <dd class="col-sm-7"
-                            th:text="${order.clientName()}"></dd>
+                        <dt class="col-sm-5 text-muted">
+                            Клиент
+                        </dt>
 
-                        <dt class="col-sm-5 text-muted">Языковая пара</dt>
                         <dd class="col-sm-7"
-                            th:text="${order.languagePair}"></dd>
+                            th:text="${order.clientName()}">
+                        </dd>
 
-                        <dt class="col-sm-5 text-muted">Специализация</dt>
+                        <dt class="col-sm-5 text-muted">
+                            Языковая пара
+                        </dt>
+
                         <dd class="col-sm-7"
-                            th:text="${order.specializationName()}"></dd>
+                            th:text="${order.languagePair}">
+                        </dd>
 
-                        <dt class="col-sm-5 text-muted">Переводчик</dt>
+                        <dt class="col-sm-5 text-muted">
+                            Специализация
+                        </dt>
+
+                        <dd class="col-sm-7"
+                            th:text="${order.specializationName()}">
+                        </dd>
+
+                        <dt class="col-sm-5 text-muted">
+                            Переводчик
+                        </dt>
+
                         <dd class="col-sm-7"
                             th:text="${order.translatorId() == null
                                 ? 'Не назначен'
-                                : order.translatorName()}"></dd>
+                                : order.translatorName()}">
+                        </dd>
 
-                        <dt class="col-sm-5 text-muted">Желаемый срок</dt>
+                        <dt class="col-sm-5 text-muted">
+                            Желаемый срок
+                        </dt>
+
                         <dd class="col-sm-7"
                             th:text="${order.desiredDeadline() != null
                                 ? #temporals.format(order.desiredDeadline(), 'dd.MM.yyyy')
-                                : 'Не указан'}"></dd>
+                                : 'Не указан'}">
+                        </dd>
 
-                        <dt class="col-sm-5 text-muted">Согласованный срок</dt>
+                        <dt class="col-sm-5 text-muted">
+                            Согласованный срок
+                        </dt>
+
                         <dd class="col-sm-7"
                             th:text="${order.agreedDeadline() != null
                                 ? #temporals.format(order.agreedDeadline(), 'dd.MM.yyyy')
-                                : 'Не определён'}"></dd>
+                                : 'Не определён'}">
+                        </dd>
 
-                        <dt class="col-sm-5 text-muted">Дата создания</dt>
+                        <dt class="col-sm-5 text-muted">
+                            Дата создания
+                        </dt>
+
                         <dd class="col-sm-7"
+                            th:attr="data-datetime=${order.createdAt().toInstant().toString()}"
                             th:text="${#temporals.format(order.createdAt(), 'dd.MM.yyyy HH:mm')}">
                         </dd>
 
                     </dl>
+
                 </div>
+
             </div>
 
             <div class="col-lg-5">
+
                 <div class="content-card h-100">
 
                     <h5 class="mb-3">Стоимость и объём</h5>
 
-                    <p class="text-muted mb-1">Стоимость заказа</p>
+                    <p class="text-muted mb-1">
+                        Стоимость заказа
+                    </p>
 
                     <h3 th:if="${order.totalPrice() != null}"
                         class="text-primary"
@@ -134,29 +179,57 @@
                         Не определена
                     </h4>
 
+                    <div th:if="${manager and order.translatorReward() != null}"
+                         class="border rounded bg-light p-3 mt-3">
+
+                        <p class="text-muted mb-1">
+                            Вознаграждение переводчика
+                        </p>
+
+                        <h5 class="mb-0"
+                            th:text="|${#numbers.formatDecimal(order.translatorReward(), 1, 2)} ₽|">
+                        </h5>
+
+                    </div>
+
                     <hr>
 
                     <dl class="row mb-0">
 
-                        <dt class="col-8 text-muted">Символов</dt>
-                        <dd class="col-4 text-end"
-                            th:text="${order.characterCount()}"></dd>
+                        <dt class="col-8 text-muted">
+                            Символов
+                        </dt>
 
-                        <dt class="col-8 text-muted">Слов</dt>
                         <dd class="col-4 text-end"
-                            th:text="${order.wordCount()}"></dd>
+                            th:text="${order.characterCount()}">
+                        </dd>
 
-                        <dt class="col-8 text-muted">Условных страниц</dt>
+                        <dt class="col-8 text-muted">
+                            Слов
+                        </dt>
+
                         <dd class="col-4 text-end"
-                            th:text="${order.pageCount()}"></dd>
+                            th:text="${order.wordCount()}">
+                        </dd>
+
+                        <dt class="col-8 text-muted">
+                            Условных страниц
+                        </dt>
+
+                        <dd class="col-4 text-end"
+                            th:text="${order.pageCount()}">
+                        </dd>
 
                     </dl>
 
                     <small class="text-muted">
                         1 условная страница — 1800 символов с пробелами.
                     </small>
+
                 </div>
+
             </div>
+
         </div>
 
         <div th:if="${order.clientComment() != null
@@ -166,12 +239,16 @@
             <h5 class="mb-3">Комментарий к заказу</h5>
 
             <div style="white-space: pre-wrap; overflow-wrap: anywhere;"
-                 th:text="${order.clientComment()}"></div>
+                 th:text="${order.clientComment()}">
+            </div>
+
         </div>
 
         <div class="content-card mb-4">
 
-            <h5 class="mb-3">Исходные материалы и документы</h5>
+            <h5 class="mb-3">
+                Исходные материалы и документы
+            </h5>
 
             <div th:if="${order.sourceText() != null}">
 
@@ -182,6 +259,7 @@
                             overflow-y: auto;"
                      th:text="${order.sourceText()}">
                 </div>
+
             </div>
 
             <div th:unless="${#lists.isEmpty(documents)}">
@@ -211,22 +289,29 @@
                         <small class="text-muted"
                                th:text="| · ${#numbers.formatDecimal(document.fileSize() / 1024.0, 1, 1)} КБ|">
                         </small>
+
                     </div>
+
                 </div>
+
             </div>
 
             <p th:if="${order.sourceText() == null
                        and #lists.isEmpty(documents)}"
                class="text-muted mb-0">
-                Исходные материалы отсутствуют
-            </p>
-        </div>
 
+                Исходные материалы отсутствуют
+
+            </p>
+
+        </div>
 
         <div th:if="${manager and order.status().name() == 'NEW'}"
              class="content-card mb-4">
 
-            <h5 class="mb-3">Определение условий заказа</h5>
+            <h5 class="mb-3">
+                Определение условий заказа
+            </h5>
 
             <div th:if="${calculationError != null}"
                  class="alert alert-warning"
@@ -265,6 +350,7 @@
                         </h4>
 
                     </div>
+
                 </div>
 
                 <small class="text-muted">
@@ -293,6 +379,7 @@
                                max="9999999999.99"
                                step="0.01"
                                required>
+
                     </div>
 
                     <div class="col-md-6 mb-3">
@@ -306,11 +393,13 @@
                                th:field="*{agreedDeadline}"
                                th:min="${today}"
                                required>
+
                     </div>
 
                 </div>
 
-                <button type="submit" class="btn btn-primary">
+                <button type="submit"
+                        class="btn btn-primary">
 
                     <i class="bi bi-send me-2"></i>
                     Отправить условия клиенту
@@ -318,6 +407,7 @@
                 </button>
 
             </form>
+
         </div>
 
         <div th:if="${!manager and order.status().name() == 'NEW'}"
@@ -331,12 +421,15 @@
                 Ожидайте рассмотрения заявки менеджером.
 
             </div>
+
         </div>
 
         <div th:if="${order.status().name() == 'AWAITING_APPROVAL'}"
              class="content-card mb-4">
 
-            <h5 class="mb-3">Согласование условий заказа</h5>
+            <h5 class="mb-3">
+                Согласование условий заказа
+            </h5>
 
             <div th:if="${manager}"
                  class="alert alert-info mb-0">
@@ -356,7 +449,9 @@
 
                     <div class="col-md-6">
 
-                        <p class="text-muted mb-1">Стоимость</p>
+                        <p class="text-muted mb-1">
+                            Стоимость
+                        </p>
 
                         <h4 class="text-primary"
                             th:text="|${#numbers.formatDecimal(order.totalPrice(), 1, 2)} ₽|">
@@ -366,12 +461,15 @@
 
                     <div class="col-md-6">
 
-                        <p class="text-muted mb-1">Срок выполнения</p>
+                        <p class="text-muted mb-1">
+                            Срок выполнения
+                        </p>
 
                         <h4 th:text="${#temporals.format(order.agreedDeadline(), 'dd.MM.yyyy')}">
                         </h4>
 
                     </div>
+
                 </div>
 
                 <form th:action="@{/client/orders/{id}/terms/respond(id=${order.id()})}"
@@ -400,24 +498,123 @@
                     </button>
 
                 </form>
+
             </div>
+
         </div>
 
         <div th:if="${order.status().name() == 'APPROVED'}"
              class="content-card mb-4">
 
-            <h5 class="mb-3">Обработка заказа</h5>
+            <h5 class="mb-3">Подбор переводчика</h5>
 
             <div class="alert alert-success mb-0">
 
                 <i class="bi bi-check-circle me-2"></i>
 
                 <span th:text="${manager
-            ? 'Клиент согласовал условия. Необходимо подобрать переводчика.'
-            : 'Условия согласованы. Ожидайте назначения переводчика.'}">
-        </span>
+                    ? 'Клиент согласовал условия. Необходимо подобрать переводчика.'
+                    : 'Условия согласованы. Ожидайте назначения переводчика.'}">
+                </span>
 
             </div>
+
+            <div th:if="${manager}" class="mt-3">
+
+                <a th:href="@{/manager/orders/{id}/selection(id=${order.id()})}"
+                   class="btn btn-primary">
+
+                    <i class="bi bi-person-check me-2"></i>
+                    Подобрать переводчика
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <div th:if="${order.status().name() == 'AWAITING_TRANSLATOR'}"
+             class="content-card mb-4">
+
+            <h5 class="mb-3">
+                Назначение переводчика
+            </h5>
+
+            <div th:if="${manager and pendingOffer != null}"
+                 class="border rounded bg-light p-3 mb-3">
+
+                <dl class="row mb-0">
+
+                    <dt class="col-sm-5 text-muted">
+                        Выбранный переводчик
+                    </dt>
+
+                    <dd class="col-sm-7 fw-semibold"
+                        th:text="${pendingOffer['translatorName']}">
+                    </dd>
+
+                    <dt class="col-sm-5 text-muted">
+                        Предложенное вознаграждение
+                    </dt>
+
+                    <dd class="col-sm-7 text-primary fw-semibold"
+                        th:text="|${#numbers.formatDecimal(pendingOffer['reward'], 1, 2)} ₽|">
+                    </dd>
+
+                    <dt class="col-sm-5 text-muted">
+                        Дата отправки
+                    </dt>
+
+                    <dd class="col-sm-7"
+                        th:attr="data-datetime=${pendingOffer['createdAt'].toInstant().toString()}"
+                        th:text="${#temporals.format(pendingOffer['createdAt'], 'dd.MM.yyyy HH:mm')}">
+                    </dd>
+
+                    <dt class="col-sm-5 text-muted">
+                        Статус предложения
+                    </dt>
+
+                    <dd class="col-sm-7">
+            <span class="badge text-bg-warning">
+                Ожидает ответа
+            </span>
+                    </dd>
+
+                </dl>
+
+            </div>
+
+            <div class="alert alert-info mb-0">
+
+                <i class="bi bi-clock-history me-2"></i>
+
+                <span th:text="${manager
+                    ? 'Предложение отправлено. Ожидается ответ переводчика.'
+                    : 'Менеджер подобрал переводчика. Ожидается подтверждение выполнения заказа.'}">
+                </span>
+
+            </div>
+
+        </div>
+
+        <div th:if="${order.status().name() == 'IN_PROGRESS'}"
+             class="content-card mb-4">
+
+            <h5 class="mb-3">
+                Выполнение перевода
+            </h5>
+
+            <div class="alert alert-success mb-0">
+
+                <i class="bi bi-check-circle me-2"></i>
+
+                <span th:text="${manager
+                    ? 'Переводчик принял предложение и приступил к выполнению заказа.'
+                    : 'Ваш заказ находится в работе. После выполнения перевод будет проверен менеджером.'}">
+                </span>
+
+            </div>
+
         </div>
 
         <div th:if="${order.status().name() == 'CANCELLED'}"
@@ -431,10 +628,14 @@
                 Заказ отменён. Дальнейшая обработка прекращена.
 
             </div>
+
         </div>
+
     </main>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/datetime.js}"></script>
 </body>
 </html>

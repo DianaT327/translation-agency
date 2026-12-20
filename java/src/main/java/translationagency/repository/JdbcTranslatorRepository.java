@@ -43,11 +43,13 @@ public class JdbcTranslatorRepository implements TranslatorRepository {
             Long targetLanguageId,
             Long specializationId
     ) {
+
         StringBuilder sql = new StringBuilder(SELECT_TRANSLATORS);
         List<Object> parameters = new ArrayList<>();
 
         if (search != null && !search.isBlank()) {
-            sql.append("""
+
+            sql.append(" ").append("""
                     AND (
                         CONCAT_WS(' ', t.last_name,
                             t.first_name, t.middle_name) ILIKE ?
@@ -75,7 +77,7 @@ public class JdbcTranslatorRepository implements TranslatorRepository {
 
         if (sourceLanguageId != null || targetLanguageId != null) {
 
-            sql.append("""
+            sql.append(" ").append("""
                     AND EXISTS (
                         SELECT 1
                         FROM translator_language_pairs p
@@ -96,7 +98,8 @@ public class JdbcTranslatorRepository implements TranslatorRepository {
         }
 
         if (specializationId != null) {
-            sql.append("""
+
+            sql.append(" ").append("""
                     AND EXISTS (
                         SELECT 1
                         FROM translator_specializations s
@@ -156,6 +159,7 @@ public class JdbcTranslatorRepository implements TranslatorRepository {
                 PreparedStatement statement =
                         connection.prepareStatement(sql)
         ) {
+
             statement.setLong(1, id);
 
             try (ResultSet resultSet = statement.executeQuery()) {
@@ -193,6 +197,7 @@ public class JdbcTranslatorRepository implements TranslatorRepository {
                 PreparedStatement statement =
                         connection.prepareStatement(sql)
         ) {
+
             statement.setString(1, email);
 
             try (ResultSet resultSet = statement.executeQuery()) {
@@ -414,6 +419,7 @@ public class JdbcTranslatorRepository implements TranslatorRepository {
 
                 statement.setLong(1, translatorId);
                 statement.setLong(2, specializationId);
+
                 statement.addBatch();
             }
 
