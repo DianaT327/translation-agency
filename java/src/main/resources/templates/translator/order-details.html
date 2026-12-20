@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Карточка заказа</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<aside th:replace="~{fragments/translator-sidebar :: sidebar(${activePage})}"></aside>
+
+<div class="main-wrapper">
+
+    <header th:replace="~{fragments/header :: header('Карточка заказа')}"></header>
+
+    <main class="page-content">
+
+        <div class="page-heading mb-4">
+
+            <div>
+                <p class="text-muted mb-1"
+                   th:text="|Заказ №${order.id()}|"></p>
+
+                <h2 th:text="${order.title()}"></h2>
+
+                <span class="badge text-bg-primary"
+                      th:text="${order.statusLabel}">
+                </span>
+
+                <span th:if="${order.urgent()}"
+                      class="badge text-bg-danger ms-1">
+                    Срочный
+                </span>
+            </div>
+
+            <a th:href="@{${order.isFinal()
+                    ? '/translator/history'
+                    : '/translator/orders'}}"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left me-2"></i>
+                К заказам
+
+            </a>
+
+        </div>
+
+        <div th:if="${successMessage != null}"
+             class="alert alert-success"
+             th:text="${successMessage}">
+        </div>
+
+        <div th:if="${formError != null}"
+             class="alert alert-danger"
+             th:text="${formError}">
+        </div>
+
+        <div class="row g-4 mb-4">
+
+            <div class="col-lg-7">
+
+                <div class="content-card h-100">
+
+                    <h5 class="mb-4">Информация о заказе</h5>
+
+                    <dl class="row mb-0">
+
+                        <dt class="col-sm-5 text-muted">
+                            Клиент
+                        </dt>
+
+                        <dd class="col-sm-7"
+                            th:text="${order.clientName()}">
+                        </dd>
+
+                        <dt class="col-sm-5 text-muted">
+                            Языковая пара
+                        </dt>
+
+                        <dd class="col-sm-7"
+                            th:text="${order.languagePair}">
+                        </dd>
+
+                        <dt class="col-sm-5 text-muted">
+                            Специализация
+                        </dt>
+
+                        <dd class="col-sm-7"
+                            th:text="${order.specializationName()}">
+                        </dd>
+
+                        <dt class="col-sm-5 text-muted">
+                            Срок выполнения
+                        </dt>
+
+                        <dd class="col-sm-7"
+                            th:text="${order.agreedDeadline() != null
+                                ? #temporals.format(order.agreedDeadline(), 'dd.MM.yyyy')
+                                : 'Не указан'}">
+                        </dd>
+
+                        <dt class="col-sm-5 text-muted">
+                            Дата создания
+                        </dt>
+
+                        <dd class="col-sm-7"
+                            th:attr="data-datetime=${order.createdAt().toInstant().toString()}"
+                            th:text="${#temporals.format(order.createdAt(), 'dd.MM.yyyy HH:mm')}">
+                        </dd>
+
+                    </dl>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-5">
+
+                <div class="content-card h-100">
+
+                    <h5 class="mb-3">Вознаграждение и объём</h5>
+
+                    <p class="text-muted mb-1">
+                        Ваше вознаграждение
+                    </p>
+
+                    <h3 class="text-primary"
+                        th:text="${order.translatorReward() != null
+                            ? #numbers.formatDecimal(order.translatorReward(), 1, 2) + ' ₽'
+                            : 'Не определено'}">
+                    </h3>
+
+                    <hr>
+
+                    <dl class="row mb-0">
+
+                        <dt class="col-8 text-muted">Символов</dt>
+
+                        <dd class="col-4 text-end"
+                            th:text="${order.characterCount()}">
+                        </dd>
+
+                        <dt class="col-8 text-muted">Слов</dt>
+
+                        <dd class="col-4 text-end"
+                            th:text="${order.wordCount()}">
+                        </dd>
+
+                        <dt class="col-8 text-muted">
+                            Условных страниц
+                        </dt>
+
+                        <dd class="col-4 text-end"
+                            th:text="${order.pageCount()}">
+                        </dd>
+
+                    </dl>
+
+                    <small class="text-muted">
+                        1 условная страница — 1800 символов с пробелами.
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div th:if="${order.clientComment() != null
+                     and !#strings.isEmpty(order.clientComment())}"
+             class="content-card mb-4">
+
+            <h5 class="mb-3">Комментарий клиента</h5>
+
+            <div style="white-space: pre-wrap; overflow-wrap: anywhere;"
+                 th:text="${order.clientComment()}">
+            </div>
+
+        </div>
+
+        <div th:if="${order.status().name() == 'REVISION_REQUIRED'}"
+             class="content-card mb-4">
+
+            <h5 class="mb-3">Замечания менеджера</h5>
+
+            <div class="alert alert-warning mb-0"
+                 style="white-space: pre-wrap; overflow-wrap: anywhere;"
+                 th:text="${order.reviewComment()}">
+            </div>
+
+        </div>
+
+        <div th:if="${order.sourceText() != null}"
+             class="content-card mb-4">
+
+            <h5 class="mb-3">Исходный текст</h5>
+
+            <div class="border rounded p-3 bg-light"
+                 style="white-space: pre-wrap;
+                        overflow-wrap: anywhere;
+                        max-height: 400px;
+                        overflow-y: auto;"
+                 th:text="${order.sourceText()}">
+            </div>
+
+        </div>
+
+        <div class="content-card mb-4">
+
+            <h5 class="mb-3">Документы заказа</h5>
+
+            <p th:if="${#lists.isEmpty(documents)}"
+               class="text-muted mb-0">
+                Прикреплённые документы отсутствуют.
+            </p>
+
+            <div th:each="document : ${documents}"
+                 class="border rounded p-3 mb-2 d-flex align-items-center gap-3">
+
+                <i class="bi bi-file-earmark-pdf fs-2 text-primary"></i>
+
+                <div class="flex-grow-1">
+
+                    <div class="fw-semibold"
+                         style="overflow-wrap: anywhere;"
+                         th:text="${document.originalName()}">
+                    </div>
+
+                    <small class="text-muted"
+                           th:text="${document.source
+                               ? 'Исходный документ'
+                               : 'Перевод'}">
+                    </small>
+
+                    <small class="text-muted"
+                           th:text="| · Версия ${document.versionNumber()}|">
+                    </small>
+
+                    <small class="text-muted"
+                           th:text="| · ${#numbers.formatDecimal(document.fileSize() / 1024.0, 1, 1)} КБ|">
+                    </small>
+
+                    <div class="small text-muted"
+                         th:attr="data-datetime=${document.uploadedAt().toInstant().toString()}"
+                         th:text="${#temporals.format(document.uploadedAt(), 'dd.MM.yyyy HH:mm')}">
+                    </div>
+
+                </div>
+
+                <a th:href="@{/translator/orders/{orderId}/documents/{documentId}/download(
+        orderId=${order.id()},
+        documentId=${document.id()})}"
+                   class="btn btn-sm btn-outline-primary">
+
+                    <i class="bi bi-download me-1"></i>
+                    Скачать
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <div th:if="${order.status().name() == 'IN_PROGRESS'
+                     or order.status().name() == 'REVISION_REQUIRED'}"
+             class="content-card mb-4">
+
+            <h5 class="mb-3">Загрузка результата перевода</h5>
+
+            <p class="text-muted">
+                Подготовьте перевод в формате PDF и отправьте его
+                менеджеру для проверки качества.
+            </p>
+
+            <form th:action="@{/translator/orders/{id}/submit(id=${order.id()})}"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                <div class="mb-3">
+
+                    <label for="translationFile" class="form-label">
+                        Файл перевода *
+                    </label>
+
+                    <input type="file"
+                           id="translationFile"
+                           name="file"
+                           class="form-control"
+                           accept=".pdf,application/pdf"
+                           required>
+
+                    <div class="form-text">
+                        Формат PDF. Максимальный размер — 10 МБ.
+                    </div>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    <i class="bi bi-send me-2"></i>
+                    Отправить на проверку
+
+                </button>
+
+            </form>
+
+        </div>
+
+        <div th:if="${order.status().name() == 'UNDER_REVIEW'}"
+             class="content-card mb-4">
+
+            <h5 class="mb-3">Проверка качества</h5>
+
+            <div class="alert alert-info mb-0">
+                Перевод отправлен менеджеру. Ожидайте результатов проверки.
+            </div>
+
+        </div>
+
+        <div th:if="${order.status().name() == 'AWAITING_PAYMENT'
+                     or order.status().name() == 'READY_FOR_DOWNLOAD'
+                     or order.status().name() == 'COMPLETED'}"
+             class="content-card mb-4">
+
+            <h5 class="mb-3">Результат выполнения</h5>
+
+            <div class="alert alert-success mb-0">
+                Перевод успешно прошёл проверку качества.
+                Дополнительных действий от вас не требуется.
+            </div>
+
+        </div>
+
+        <div th:if="${order.status().name() == 'CANCELLED'}"
+             class="alert alert-secondary">
+            Заказ отменён.
+        </div>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script th:src="@{/js/datetime.js}"></script>
+
+</body>
+</html>
