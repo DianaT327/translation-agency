@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Создание заказа</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<th:block th:if="${manager}">
+    <aside th:replace="~{fragments/sidebar :: sidebar('orders')}"></aside>
+</th:block>
+
+<th:block th:unless="${manager}">
+    <aside th:replace="~{fragments/client-sidebar :: sidebar('new-order')}"></aside>
+</th:block>
+
+<div class="main-wrapper">
+
+    <header th:replace="~{fragments/header :: header('Создание заказа')}"></header>
+
+    <main class="page-content">
+
+        <div class="page-heading mb-4">
+            <div>
+                <h2>Создание заказа</h2>
+                <p class="text-muted mb-0">
+                    Заполните параметры письменного перевода
+                </p>
+            </div>
+
+            <a th:href="@{${ordersPath}}"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>
+                К заказам
+            </a>
+        </div>
+
+        <div class="content-card">
+
+            <form th:action="@{${ordersPath + '/new'}}"
+                  th:object="${orderDto}"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                <div th:if="${formError != null}"
+                     class="alert alert-danger"
+                     th:text="${formError}">
+                </div>
+
+                <div th:if="${#fields.hasAnyErrors()}"
+                     class="alert alert-danger">
+                    <ul class="mb-0">
+                        <li th:each="error : ${#fields.allErrors()}"
+                            th:text="${error}">
+                        </li>
+                    </ul>
+                </div>
+
+                <h5 class="mb-3">Основная информация</h5>
+
+                <div th:if="${manager}" class="mb-3">
+                    <label class="form-label">Клиент *</label>
+
+                    <select class="form-select"
+                            th:field="*{clientId}" required>
+                        <option value="">Выберите клиента</option>
+                        <option th:each="client : ${clients}"
+                                th:value="${client.id}"
+                                th:text="${client.displayName + ' — ' + client.email}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Название заказа *</label>
+                    <input type="text"
+                           class="form-control"
+                           th:field="*{title}"
+                           maxlength="255"
+                           placeholder="Например, перевод договора"
+                           required>
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Исходный язык *</label>
+                        <select class="form-select"
+                                th:field="*{sourceLanguageId}"
+                                required>
+                            <option value="">Выберите язык</option>
+                            <option th:each="language : ${languages}"
+                                    th:value="${language.id()}"
+                                    th:text="${language.name()}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Язык перевода *</label>
+                        <select class="form-select"
+                                th:field="*{targetLanguageId}"
+                                required>
+                            <option value="">Выберите язык</option>
+                            <option th:each="language : ${languages}"
+                                    th:value="${language.id()}"
+                                    th:text="${language.name()}">
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Специализация *</label>
+                        <select class="form-select"
+                                th:field="*{specializationId}"
+                                required>
+                            <option value="">Выберите специализацию</option>
+                            <option th:each="specialization : ${specializations}"
+                                    th:value="${specialization.id()}"
+                                    th:text="${specialization.name()}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Желаемый срок *</label>
+                        <input type="date"
+                               class="form-control"
+                               th:field="*{desiredDeadline}"
+                               th:min="${today}"
+                               required>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <h5 class="mb-3">Исходные материалы</h5>
+
+                <div class="mb-3">
+
+                    <div class="form-check form-check-inline">
+                        <input type="radio"
+                               class="form-check-input"
+                               th:field="*{inputType}"
+                               id="inputText"
+                               value="TEXT">
+                        <label class="form-check-label" for="inputText">
+                            Ввести текст
+                        </label>
+                    </div>
+
+                    <div class="form-check form-check-inline">
+                        <input type="radio"
+                               class="form-check-input"
+                               th:field="*{inputType}"
+                               id="inputPdf"
+                               value="PDF">
+                        <label class="form-check-label" for="inputPdf">
+                            Загрузить PDF
+                        </label>
+                    </div>
+                </div>
+
+                <div id="textBlock" class="mb-3">
+                    <label class="form-label">Исходный текст *</label>
+                    <textarea class="form-control"
+                              th:field="*{text}"
+                              rows="7"
+                              maxlength="1000000"
+                              placeholder="Введите текст для перевода"></textarea>
+                </div>
+
+                <div id="pdfBlock" class="mb-3 d-none">
+                    <label class="form-label">PDF-документ *</label>
+                    <input type="file"
+                           class="form-control"
+                           id="file"
+                           name="file"
+                           accept=".pdf,application/pdf">
+
+                    <div class="form-text">
+                        PDF с текстовым слоем, не более 10 МБ.
+                        Сканы без текстового слоя не поддерживаются.
+                    </div>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input type="checkbox"
+                           class="form-check-input"
+                           th:field="*{urgent}">
+                    <label class="form-check-label" for="urgent">
+                        Срочный перевод
+                    </label>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Комментарий к заказу</label>
+                    <textarea class="form-control"
+                              th:field="*{clientComment}"
+                              rows="4"
+                              maxlength="5000"
+                              placeholder="Дополнительные пожелания"></textarea>
+                </div>
+
+                <div class="alert alert-primary">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Окончательная стоимость и срок выполнения
+                    будут определены менеджером.
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-2"></i>
+                        Создать заказ
+                    </button>
+
+                    <a th:href="@{${ordersPath}}"
+                       class="btn btn-outline-secondary">
+                        Отмена
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </main>
+</div>
+
+<script th:src="@{/js/calculator.js}"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
