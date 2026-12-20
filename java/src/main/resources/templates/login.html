@@ -55,6 +55,16 @@
             Вы успешно вышли из системы.
         </div>
 
+        <div th:if="${param.passwordChanged != null}"
+             class="alert alert-success">
+
+            <i class="bi bi-check-circle me-2"></i>
+
+            Пароль успешно изменён.
+            Войдите в систему с новым паролем.
+
+        </div>
+
         <div th:if="${param.registered}"
              class="alert alert-success">
             Регистрация прошла успешно. Войдите в систему.

@@ -50,19 +50,25 @@
                             <i class="bi bi-clipboard-data"></i>
                         </div>
                     </div>
-                    <div class="stat-value">0</div>
+                    <div class="stat-value"
+                         th:text="${dashboard.totalOrders()}">
+                        0
+                    </div>
                 </div>
             </div>
 
             <div class="col-12 col-sm-6 col-xl-3">
                 <div class="stat-card">
                     <div class="stat-card-top">
-                        <span class="stat-label">В работе</span>
+                        <span class="stat-label">Активные заказы</span>
                         <div class="stat-icon">
                             <i class="bi bi-hourglass-split"></i>
                         </div>
                     </div>
-                    <div class="stat-value">0</div>
+                    <div class="stat-value"
+                         th:text="${dashboard.activeOrders()}">
+                        0
+                    </div>
                 </div>
             </div>
 
@@ -74,7 +80,10 @@
                             <i class="bi bi-check-circle"></i>
                         </div>
                     </div>
-                    <div class="stat-value">0</div>
+                    <div class="stat-value"
+                         th:text="${dashboard.completedOrders()}">
+                        0
+                    </div>
                 </div>
             </div>
 
@@ -86,56 +95,105 @@
                             <i class="bi bi-wallet2"></i>
                         </div>
                     </div>
-                    <div class="stat-value">0 ₽</div>
+                    <div class="stat-value"
+                         th:text="|${#numbers.formatDecimal(dashboard.totalRevenue(), 1, 2)} ₽|">
+                        0 ₽
+                    </div>
                 </div>
             </div>
 
         </div>
 
-        <section class="content-card">
 
-            <div class="card-heading">
-                <h2>Последние заказы</h2>
+            <div class="content-card mb-4">
 
-                <a th:href="@{/manager/orders}"
-                   class="btn btn-outline-primary btn-sm">
-                    Все заказы
-                    <i class="bi bi-arrow-right ms-1"></i>
-                </a>
-            </div>
+                <div class="d-flex justify-content-between align-items-center mb-4">
 
-            <div class="table-responsive">
-                <table class="table">
+                    <h5 class="mb-0">Последние заказы</h5>
 
-                    <thead>
-                    <tr>
-                        <th>Номер</th>
-                        <th>Клиент</th>
-                        <th>Языковая пара</th>
-                        <th>Срок выполнения</th>
-                        <th>Стоимость</th>
-                        <th>Статус</th>
-                    </tr>
-                    </thead>
+                    <a th:href="@{/manager/orders}"
+                       class="btn btn-sm btn-outline-primary">
+                        Все заказы
+                        <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
 
-                    <tbody>
-                    <tr>
-                        <td colspan="6">
-                            <div class="empty-state">
-                                <i class="bi bi-inbox"></i>
-                                <div>Заказы пока отсутствуют</div>
-                                <small>
-                                    Создайте первый заказ на перевод
+                </div>
+
+                <div th:unless="${#lists.isEmpty(recentOrders)}"
+                     class="table-responsive">
+
+                    <table class="table align-middle mb-0">
+
+                        <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Заказ</th>
+                            <th>Клиент</th>
+                            <th>Статус</th>
+                            <th>Стоимость</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <tr th:each="order : ${recentOrders}">
+
+                            <td th:text="${order.id()}"></td>
+
+                            <td>
+                                <div class="fw-semibold"
+                                     th:text="${order.title()}">
+                                </div>
+
+                                <small class="text-muted"
+                                       th:text="${order.languagePair}">
                                 </small>
-                            </div>
-                        </td>
-                    </tr>
-                    </tbody>
+                            </td>
 
-                </table>
+                            <td th:text="${order.clientName()}"></td>
+
+                            <td>
+                        <span class="badge text-bg-primary"
+                              th:text="${order.statusLabel}">
+                        </span>
+                            </td>
+
+                            <td th:text="${order.totalPrice() != null
+                        ? #numbers.formatDecimal(order.totalPrice(), 1, 2) + ' ₽'
+                        : '—'}">
+                            </td>
+
+                            <td class="text-end">
+                                <a th:href="@{/manager/orders/{id}(id=${order.id()})}"
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="Открыть заказ">
+
+                                    <i class="bi bi-arrow-right"></i>
+
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div th:if="${#lists.isEmpty(recentOrders)}"
+                     class="empty-state text-center py-4">
+
+                    <i class="bi bi-inbox fs-1 text-muted"></i>
+
+                    <p class="text-muted mt-3 mb-0">
+                        Заказы пока отсутствуют
+                    </p>
+
+                </div>
+
             </div>
-
-        </section>
 
     </main>
 

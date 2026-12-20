@@ -560,6 +560,56 @@ public class JdbcTranslatorRepository implements TranslatorRepository {
     }
 
     @Override
+    public boolean updatePersonalData(
+            long id,
+            String lastName,
+            String firstName,
+            String middleName,
+            String phone
+    ) {
+
+        String sql = """
+            UPDATE translators
+            SET last_name = ?,
+                first_name = ?,
+                middle_name = ?,
+                phone = ?
+            WHERE id = ?
+              AND EXISTS (
+                  SELECT 1
+                  FROM users u
+                  WHERE u.id = translators.user_id
+                    AND u.role = 'TRANSLATOR'
+                    AND u.is_active = TRUE
+              )
+            """;
+
+        try (
+                Connection connection =
+                        databaseConnection.getConnection();
+
+                PreparedStatement statement =
+                        connection.prepareStatement(sql)
+        ) {
+
+            statement.setString(1, lastName);
+            statement.setString(2, firstName);
+            statement.setString(3, middleName);
+            statement.setString(4, phone);
+            statement.setLong(5, id);
+
+            return statement.executeUpdate() == 1;
+
+        } catch (SQLException exception) {
+
+            throw new IllegalStateException(
+                    "Ошибка обновления личных данных переводчика",
+                    exception
+            );
+        }
+    }
+
+    @Override
     public boolean updateAvailability(long id, boolean available) {
 
         String sql = """

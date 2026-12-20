@@ -62,7 +62,8 @@
                     </div>
 
                     <div class="stat-label">Всего заказов</div>
-                    <div class="stat-value">0</div>
+                    <div class="stat-value"
+                         th:text="${dashboard.totalOrders()}">0</div>
 
                 </div>
 
@@ -80,8 +81,9 @@
 
                     </div>
 
-                    <div class="stat-label">В работе</div>
-                    <div class="stat-value">0</div>
+                    <div class="stat-label">Активные заказы</div>
+                    <div class="stat-value"
+                         th:text="${dashboard.activeOrders()}">0</div>
 
                 </div>
 
@@ -100,7 +102,8 @@
                     </div>
 
                     <div class="stat-label">Ожидают оплаты</div>
-                    <div class="stat-value">0</div>
+                    <div class="stat-value"
+                         th:text="${dashboard.awaitingPayment()}">0</div>
 
                 </div>
 
@@ -119,7 +122,8 @@
                     </div>
 
                     <div class="stat-label">Выполнено</div>
-                    <div class="stat-value">0</div>
+                    <div class="stat-value"
+                         th:text="${dashboard.completedOrders()}">0</div>
 
                 </div>
 
@@ -160,7 +164,43 @@
 
                     <tbody>
 
-                    <tr>
+                    <tr th:each="order : ${recentOrders}">
+
+                        <td th:text="${order.id()}"></td>
+
+                        <td>
+                            <a th:href="@{/client/orders/{id}(id=${order.id()})}"
+                               th:text="${order.title()}"
+                               class="fw-semibold text-decoration-none">
+                            </a>
+                        </td>
+
+                        <td th:text="${order.languagePair}"></td>
+
+                        <td th:text="${order.agreedDeadline() != null
+            ? #temporals.format(order.agreedDeadline(), 'dd.MM.yyyy')
+            : '—'}">
+                        </td>
+
+                        <td th:text="${order.totalPrice() != null
+            ? #numbers.formatDecimal(order.totalPrice(), 1, 2) + ' ₽'
+            : '—'}">
+                        </td>
+
+                        <td>
+            <span class="badge"
+                  th:classappend="${order.status().name() == 'COMPLETED'
+                      ? 'text-bg-success'
+                      : (order.status().name() == 'CANCELLED'
+                          ? 'text-bg-secondary'
+                          : 'text-bg-primary')}"
+                  th:text="${order.statusLabel}">
+            </span>
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(recentOrders)}">
 
                         <td colspan="6">
 

@@ -3,9 +3,17 @@ package translationagency.controller;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.ui.Model;
+
+import translationagency.service.DashboardService;
 
 @Controller
 public class HomeController {
+    private final DashboardService dashboardService;
+
+    public HomeController(DashboardService dashboardService) {
+        this.dashboardService = dashboardService;
+    }
 
     @GetMapping("/")
     public String index(Authentication authentication) {
@@ -32,17 +40,56 @@ public class HomeController {
     }
 
     @GetMapping("/manager")
-    public String managerHome() {
+    public String managerHome(
+            Authentication authentication,
+            Model model
+    ) {
+        model.addAttribute(
+                "dashboard",
+                dashboardService.getManagerDashboard(authentication)
+        );
+
+        model.addAttribute(
+                "recentOrders",
+                dashboardService.getRecentOrders(authentication)
+        );
+
         return "index";
     }
 
     @GetMapping("/client")
-    public String clientHome() {
+    public String clientHome(
+            Authentication authentication,
+            Model model
+    ) {
+        model.addAttribute(
+                "dashboard",
+                dashboardService.getClientDashboard(authentication)
+        );
+
+        model.addAttribute(
+                "recentOrders",
+                dashboardService.getRecentOrders(authentication)
+        );
+
         return "client/index";
     }
 
     @GetMapping("/translator")
-    public String translatorHome() {
+    public String translatorHome(
+            Authentication authentication,
+            Model model
+    ) {
+        model.addAttribute(
+                "dashboard",
+                dashboardService.getTranslatorDashboard(authentication)
+        );
+
+        model.addAttribute(
+                "upcomingOrders",
+                dashboardService.getUpcomingOrders(authentication)
+        );
+
         return "translator/index";
     }
 }

@@ -54,6 +54,14 @@ public interface TranslatorRepository {
             boolean active
     );
 
+    boolean updatePersonalData(
+            long id,
+            String lastName,
+            String firstName,
+            String middleName,
+            String phone
+    );
+
     boolean updateAvailability(
             long id,
             boolean available
