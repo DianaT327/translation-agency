@@ -16,6 +16,7 @@ import translationagency.service.OrderService;
 import translationagency.dto.OrderTermsDto;
 import translationagency.model.OrderRecommendation;
 import translationagency.repository.OrderOfferRepository;
+import translationagency.service.PaymentService;
 
 import java.time.LocalDate;
 
@@ -24,13 +25,16 @@ public class OrderController {
 
     private final OrderService orderService;
     private final OrderOfferRepository offerRepository;
+    private final PaymentService paymentService;
 
     public OrderController(
             OrderService orderService,
-            OrderOfferRepository offerRepository
+            OrderOfferRepository offerRepository,
+            PaymentService paymentService
     ) {
         this.orderService = orderService;
         this.offerRepository = offerRepository;
+        this.paymentService = paymentService;
     }
 
     @GetMapping({"/manager/orders", "/client/orders"})
@@ -198,6 +202,16 @@ public class OrderController {
             model.addAttribute(
                     "pendingOffer",
                     offerRepository.findPendingOffer(id)
+            );
+        }
+
+        if (order.status() == OrderStatus.READY_FOR_DOWNLOAD
+                || order.status() == OrderStatus.COMPLETED) {
+
+            model.addAttribute(
+                    "payment",
+                    paymentService.getPayment(id, authentication)
+                            .orElse(null)
             );
         }
 

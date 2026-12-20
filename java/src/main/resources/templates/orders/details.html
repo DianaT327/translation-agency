@@ -448,25 +448,212 @@
         </div>
 
         <div th:if="${order.status().name() == 'AWAITING_PAYMENT'}"
+              class="content-card mb-4">
+
+        <h5 class="mb-3">
+            <i class="bi bi-wallet2 me-2"></i>
+            Оплата заказа
+        </h5>
+
+        <div th:if="${manager}"
+             class="alert alert-success mb-0">
+
+            Перевод успешно прошёл проверку качества.
+            Ожидается оплата со стороны клиента.
+
+        </div>
+
+        <div th:unless="${manager}">
+
+            <div class="alert alert-success">
+
+                <i class="bi bi-check-circle me-2"></i>
+                Ваш перевод готов и успешно прошёл проверку качества.
+                После оплаты вы сможете скачать результат.
+
+            </div>
+
+            <div class="border rounded bg-light p-3 mb-3">
+
+                <p class="text-muted mb-1">
+                    Сумма к оплате
+                </p>
+
+                <h3 class="text-primary mb-0"
+                    th:text="|${#numbers.formatDecimal(order.totalPrice(), 1, 2)} ₽|">
+                </h3>
+
+            </div>
+
+            <div class="alert alert-info">
+
+                <i class="bi bi-info-circle me-2"></i>
+                Используется имитационная оплата.
+                Реальные денежные средства не списываются.
+
+            </div>
+
+            <form th:action="@{/client/orders/{id}/pay(id=${order.id()})}"
+                  method="post"
+                  onsubmit="return confirm('Подтвердить имитационную оплату заказа?')">
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    <i class="bi bi-credit-card me-2"></i>
+                    Оплатить заказ
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+        <div th:if="${payment != null}"
              class="content-card mb-4">
 
-            <h5 class="mb-3">Оплата заказа</h5>
+            <h5 class="mb-3">
+
+                <i class="bi bi-check-circle text-success me-2"></i>
+                Информация об оплате
+
+            </h5>
+
+            <div class="alert alert-success">
+                Оплата успешно зарегистрирована.
+            </div>
+
+            <dl class="row mb-0">
+
+                <dt class="col-sm-5 text-muted">
+                    Сумма оплаты
+                </dt>
+
+                <dd class="col-sm-7 fw-semibold text-success"
+                    th:text="|${#numbers.formatDecimal(payment.amount(), 1, 2)} ₽|">
+                </dd>
+
+                <dt class="col-sm-5 text-muted">
+                    Способ оплаты
+                </dt>
+
+                <dd class="col-sm-7"
+                    th:text="${payment.paymentMethodLabel}">
+                </dd>
+
+                <dt class="col-sm-5 text-muted">
+                    Дата оплаты
+                </dt>
+
+                <dd class="col-sm-7"
+                    th:attr="data-datetime=${payment.paidAt().toInstant().toString()}"
+                    th:text="${#temporals.format(payment.paidAt(), 'dd.MM.yyyy HH:mm')}">
+                </dd>
+
+                <dt class="col-sm-5 text-muted">
+                    Номер транзакции
+                </dt>
+
+                <dd class="col-sm-7"
+                    style="overflow-wrap: anywhere;"
+                    th:text="${payment.transactionNumber()}">
+                </dd>
+
+            </dl>
+
+        </div>
+
+        <div th:if="${order.status().name() == 'READY_FOR_DOWNLOAD'}"
+             class="content-card mb-4">
+
+            <h5 class="mb-3">
+
+                <i class="bi bi-file-earmark-check me-2"></i>
+                Получение перевода
+
+            </h5>
 
             <div th:if="${manager}"
-                 class="alert alert-success mb-0">
+                 class="alert alert-info mb-0">
 
-                Перевод успешно прошёл проверку качества.
-                Ожидается оплата со стороны клиента.
+                Заказ оплачен. Перевод доступен клиенту.
+                Ожидается подтверждение получения результата.
+
+            </div>
+
+            <div th:unless="${manager}">
+
+                <div class="alert alert-success">
+
+                    Оплата выполнена успешно.
+                    Скачайте готовый перевод в разделе документов.
+
+                </div>
+
+                <p class="text-muted">
+                    После получения перевода подтвердите завершение заказа.
+                </p>
+
+                <form th:action="@{/client/orders/{id}/complete(id=${order.id()})}"
+                      method="post"
+                      onsubmit="return confirm('Подтверждаете получение перевода и завершение заказа?')">
+
+                    <button type="submit"
+                            class="btn btn-success">
+
+                        <i class="bi bi-check-lg me-2"></i>
+                        Подтвердить получение перевода
+
+                    </button>
+
+                </form>
 
             </div>
 
-            <div th:unless="${manager}"
-                 class="alert alert-success mb-0">
+        </div>
 
-                Ваш перевод готов и успешно прошёл проверку качества.
-                Получение результата возможно после оплаты заказа.
+        <div th:if="${order.status().name() == 'COMPLETED'}"
+             class="content-card mb-4">
+
+            <h5 class="mb-3">
+
+                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                Заказ завершён
+
+            </h5>
+
+            <div class="alert alert-success">
+
+        <span th:text="${manager
+            ? 'Клиент подтвердил получение перевода. Заказ успешно завершён.'
+            : 'Заказ успешно завершён. Спасибо за обращение в наше бюро переводов!'}">
+        </span>
 
             </div>
+
+            <dl th:if="${order.completedAt() != null}"
+                class="row mb-0">
+
+                <dt class="col-sm-5 text-muted">
+                    Дата завершения
+                </dt>
+
+                <dd class="col-sm-7"
+                    th:attr="data-datetime=${order.completedAt().toInstant().toString()}"
+                    th:text="${#temporals.format(order.completedAt(), 'dd.MM.yyyy HH:mm')}">
+                </dd>
+
+            </dl>
+
+            <p th:unless="${manager}"
+               class="text-muted mt-3 mb-0">
+
+                Вы можете повторно скачать готовый перевод
+                в разделе документов.
+
+            </p>
 
         </div>
 
